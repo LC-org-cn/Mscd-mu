@@ -4735,7 +4735,7 @@ export function SettingsView(ctx) {
                 hintEl.textContent = '主题清单加载中…';
                 return;
             }
-            hintEl.textContent = '';
+            hintEl.textContent = '点击卡片即可切换主题';
             rebuildCustomSettings();
             const current = tm.currentThemeId;
             for (const meta of tm.manifest.themes) {
@@ -4745,6 +4745,9 @@ export function SettingsView(ctx) {
                     title: meta.name,
                     dataset: { themeId: meta.id },
                 });
+                if (meta.id === current) {
+                    card.appendChild(el('span', { class: 'theme-card__badge', text: '当前' }));
+                }
                 card.appendChild(el('div', { class: 'theme-card__meta' },
                     el('div', { class: 'theme-card__name', text: meta.name }),
                     el('div', { class: 'theme-card__author', text: meta.author || '' })

@@ -198,26 +198,53 @@ export const config = {
 
 ### Cloudflare Pages
 
+**方式 A：Git 集成（推荐）**
+
 1. Fork 本仓库。
 2. Cloudflare Dashboard → Pages → Create project → 连接 Git 仓库。
 3. 构建配置：
    - **Build command**：留空
    - **Build output directory**：`/`
-4. `wrangler.toml` 为 Cloudflare Pages 项目配置；`functions/proxy.js` 会被自动识别为 Pages Function（`/proxy`），`_routes.json` 把函数调用限制在 `/proxy` 路由，静态资源不消耗函数额度；`.assetsignore` 会在部署时排除 `docs/` 与 `edge-functions/`。
-5. 升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
+   - **Install command**：留空（项目无 `package.json`，无构建步骤）
+4. 推送 `main` 分支自动触发部署。
+
+**方式 B：CLI 直接上传**
+
+```bash
+npx wrangler login                                                        # 浏览器登录（CI 用 CLOUDFLARE_API_TOKEN）
+npx wrangler pages project create mscdownload --production-branch=main    # 首次创建项目
+npx wrangler pages dev . --port 8080                                      # 本地预览（含 /proxy 函数）
+npx wrangler pages deploy . --project-name=mscdownload --branch=main      # 部署
+```
+
+- 非交互 / CI：设置 `CLOUDFLARE_API_TOKEN`（以及 `CLOUDFLARE_ACCOUNT_ID`）。
+- 环境变量：Dashboard → Pages → 项目 → Settings → Environment variables；或用 `npx wrangler pages secret put <KEY> --project-name=mscdownload`（密钥）；普通变量也可写在 `wrangler.toml` 的 `[vars]`。
+- `wrangler.toml` 为 Cloudflare Pages 项目配置（`name = "mscdownload"`、`pages_build_output_dir = ""`）；`functions/proxy.js` 会被自动识别为 Pages Function（`/proxy`），`_routes.json` 把函数调用限制在 `/proxy` 路由，静态资源不消耗函数额度；`.assetsignore` 会在部署时排除 `docs/` 与 `edge-functions/`。
+- 升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
 
 ### EdgeOne Makers
+
+**方式 A：控制台 Git 集成**
 
 1. Fork 本仓库（或直接使用本仓库）。
 2. 腾讯云 EdgeOne 控制台 → Makers → 创建项目 → 导入 Git 仓库，选择仓库与 `main` 分支。
 3. 框架预设选「其他 / 静态站点」。`edgeone.json` 已声明空构建命令、空安装命令与根目录输出（`outputDirectory: "./"`），会自动覆盖控制台里的构建配置，直接部署即可。
-4. `edge-functions/proxy.js` 会被自动识别为 Edge Function（路由 `/proxy`）；`functions/` 与 `edge-functions/` 不会作为静态资源部署。
-5. 推送 `main` 分支会自动触发部署；也可用 CLI 本地预览或部署：
-   ```bash
-   npx edgeone makers dev      # 本地预览，默认 http://localhost:8088（需先登录）
-   npx edgeone makers deploy   # 部署（需先登录）
-   ```
-6. 站点使用 hash 路由，无需配置 SPA 重写；如需自定义响应头、重定向或重写，在 `edgeone.json` 的 `headers` / `redirects` / `rewrites` 中配置。
+4. 推送 `main` 分支会自动触发部署。
+
+**方式 B：CLI 部署**
+
+```bash
+npx edgeone login                                     # 浏览器登录；CI 可用 -t <token> 或 MAKERS_API_TOKEN
+npx edgeone makers dev                                # 本地预览，默认 http://localhost:8088
+npx edgeone makers deploy -n mscd-mu -e production    # 部署（首次会创建项目；已有项目可省略 -n）
+npx edgeone makers env set PROXY_ALLOWED_HOSTS "cdn.example.com" -e production  # 设置环境变量
+npx edgeone makers env ls -e production               # 查看环境变量
+```
+
+- 非交互 / CI：设置 `MAKERS_API_TOKEN`（或 `-t`）。
+- 也可使用独立 CLI：`npx @edgeone/makers dev` / `npx @edgeone/makers deploy`（二进制名 `makers`）。
+- `edge-functions/proxy.js` 会被自动识别为 Edge Function（路由 `/proxy`）；`functions/` 与 `edge-functions/` 不会作为静态资源部署。
+- 站点使用 hash 路由，无需配置 SPA 重写；如需自定义响应头、重定向或重写，在 `edgeone.json` 的 `headers` / `redirects` / `rewrites` 中配置。
 
 ### 代理配置（可选）
 
@@ -225,17 +252,24 @@ export const config = {
 
 **使用自建反代 CDN（如 AxisNow）**：`config.js` 的 `proxyAllowedHosts` 已预置 AxisNow 的 `alidns-3.com`、`alidns-2.com` 及其子域名；如果音频 / 封面 / 接口地址换成了其他反代域名，把该域名加进 `proxyAllowedHosts`（如 `'cdn.example.com'` 或 `'.example.com'` 匹配子域名），或设置环境变量 `PROXY_ALLOWED_HOSTS`；`config.backends.*.base` 与 `config.wiki.*` 里的域名会自动加入白名单。如果站点本身挂在反代 CDN 后面，现代浏览器的 `Sec-Fetch-Site: same-origin` 会直接放行，无需额外配置；极老浏览器可把公开域名加到 `config.proxyAllowedOrigins`。
 
-两个平台都可通过项目环境变量调整（Cloudflare Pages：项目设置 → 环境变量；EdgeOne Makers：项目设置 → 环境变量）：
+两个平台都可通过项目环境变量调整（Cloudflare Pages：项目设置 → 环境变量，或 `npx wrangler pages secret put <KEY> --project-name=mscdownload`；EdgeOne Makers：项目设置 → 环境变量，或 `npx edgeone makers env set <KEY> <VALUE> -e production`）。这些是服务端代理函数的环境变量，全部可选；不设置也能正常部署和运行（代理默认关闭，用户在设置里开启后才走 `/proxy`）。后端地址仍在 `config.js` 的 `backends` / `wiki` 中配置，不是环境变量。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `PROXY_ALLOWED_HOSTS` | 空 | 额外允许代理的主机，逗号分隔；`.example.com` 匹配其子域名。默认已包含 `config.js` 里的后端 / Wiki 域名与 `.music.126.net` |
+| `PROXY_ALLOWED_HOSTS` | 空 | 额外允许代理的主机，逗号分隔；`.example.com` 匹配其子域名。默认已包含 `config.js` 里的后端 / Wiki 域名、`.music.126.net` 与 `proxyAllowedHosts` 预置的 AxisNow 域名 |
 | `PROXY_ALLOWED_ORIGINS` | 空 | 额外允许跨域调用代理的 Origin（默认仅同源） |
 | `PROXY_RATE_LIMIT_PER_MINUTE` | `1200` | 每 IP 每分钟请求上限，`0` 关闭 |
 | `PROXY_RATE_LIMIT_PER_DAY` | `20000` | 每 IP 每天请求上限，`0` 关闭 |
 | `PROXY_GLOBAL_RATE_LIMIT_PER_MINUTE` | `3000` | 每边缘节点每分钟全局上限，`0` 关闭 |
 | `PROXY_MAX_RESPONSE_BYTES` | `209715200` | 单响应最大字节数（200MB） |
 | `PROXY_BLOCKED_IPS` | 空 | 额外封禁的客户端 IP，逗号分隔 |
+
+CLI 认证（仅命令行部署 / CI 需要，不是站点运行环境变量）：
+
+| 平台 | 变量 | 说明 |
+| --- | --- | --- |
+| Cloudflare Pages | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 非交互部署；也可用 `npx wrangler login` 浏览器登录 |
+| EdgeOne Makers | `MAKERS_API_TOKEN` | 非交互部署；也可用 `npx edgeone login` 浏览器登录，或 `-t <token>` |
 
 **CDN 依赖**：
 

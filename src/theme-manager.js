@@ -166,6 +166,7 @@ export class ThemeManager {
         }
         const themeSettings = { ...(this.store.get().settings.themeSettings || {}), [id]: next };
         this.store.update({ settings: { ...this.store.get().settings, themeSettings } });
+        this.store.persist();
         if (this.activeListeners) {
             for (const listener of this.activeListeners) {
                 try { listener({ themeId: id, mode: this.currentMode, settings: next, root: document.documentElement }); } catch (e) { console.error('[theme] settings listener error:', e); }
