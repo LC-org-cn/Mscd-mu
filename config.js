@@ -1,6 +1,10 @@
 export const config = {
     backend: 'https://api.qijieya.cn/meting/',
     proxy: '/proxy?url=',
+    // 额外允许代理的目标主机（如自建反代 CDN 域名），支持 '.example.com' 匹配子域名
+    proxyAllowedHosts: [],
+    // 额外允许跨域调用代理的站点 Origin（站点本身挂在反代 CDN 后面时通常不需要）
+    proxyAllowedOrigins: [],
 
     backends: {
         meting: {

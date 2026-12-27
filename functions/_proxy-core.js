@@ -204,6 +204,11 @@ function buildAllowedHosts(env) {
     }
     addFromUrl(config.wiki && config.wiki.summaryApi);
     addFromUrl(config.wiki && config.wiki.detailApi);
+    const configHosts = Array.isArray(config.proxyAllowedHosts) ? config.proxyAllowedHosts : [];
+    for (const entry of configHosts) {
+        const host = String(entry || '').trim().toLowerCase();
+        if (host) hosts.add(host);
+    }
     for (const entry of splitList(env && env.PROXY_ALLOWED_HOSTS)) {
         hosts.add(entry.toLowerCase());
     }
@@ -228,6 +233,12 @@ function getAllowedOrigins(request, env) {
     try {
         origins.add(new URL(request.url).origin);
     } catch {}
+    const configOrigins = Array.isArray(config.proxyAllowedOrigins) ? config.proxyAllowedOrigins : [];
+    for (const entry of configOrigins) {
+        try {
+            origins.add(new URL(entry).origin);
+        } catch {}
+    }
     for (const entry of splitList(env && env.PROXY_ALLOWED_ORIGINS)) {
         try {
             origins.add(new URL(entry).origin);
@@ -243,6 +254,20 @@ function checkBrowserOrigin(request, allowedOrigins) {
     } catch {}
 
     const origin = request.headers.get('origin');
+    const fetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
+
+    if (origin && origin !== 'null' && allowedOrigins.has(origin)) {
+        return { ok: true, corsOrigin: origin === selfOrigin ? '' : origin };
+    }
+
+    if (fetchSite === 'same-origin') {
+        return { ok: true, corsOrigin: '' };
+    }
+
+    if (fetchSite === 'cross-site') {
+        return { ok: false, corsOrigin: '' };
+    }
+
     if (origin) {
         if (origin === 'null' || !allowedOrigins.has(origin)) {
             return { ok: false, corsOrigin: '' };
@@ -259,10 +284,6 @@ function checkBrowserOrigin(request, allowedOrigins) {
         } catch {
             return { ok: false, corsOrigin: '' };
         }
-    }
-
-    if (request.headers.get('sec-fetch-site') === 'cross-site') {
-        return { ok: false, corsOrigin: '' };
     }
 
     return { ok: true, corsOrigin: '' };
