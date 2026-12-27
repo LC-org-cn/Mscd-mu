@@ -3,6 +3,7 @@
 <br />
 <a href="https://github.com/ENA-QWQ/MSCD/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2d2d2d?style=flat-square" alt="License" /></a>
 <a href="https://pages.cloudflare.com/"><img src="https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Pages" /></a>
+<a href="https://pages.edgeone.ai/"><img src="https://img.shields.io/badge/Deploy-EdgeOne%20Makers-0052D9?style=flat-square" alt="EdgeOne Makers" /></a>
 <img src="https://img.shields.io/badge/Build-None-brightgreen?style=flat-square" alt="No Build" />
 <img src="https://img.shields.io/badge/Module-ES%20Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="ES Modules" />
 </div>
@@ -11,7 +12,7 @@
 
 > 自述文件部分由 LLM 生成。
 
-以 NeteaseCloudMusicApi 为主后端、Meting API 作音频源的 Web 音乐客户端。原生 ES Modules，clone 即可运行，无构建步骤，部署于 Cloudflare Pages，可选 Pages Functions 作为边缘代理。
+以 NeteaseCloudMusicApi 为主后端、Meting API 作音频源的 Web 音乐客户端。原生 ES Modules，clone 即可运行，无构建步骤，可部署于 Cloudflare Pages 或 EdgeOne Makers。
 
 本项目仅为客户端实现，不提供音乐存储与检索服务。所有数据来源于使用者自行配置的第三方接口。
 
@@ -59,7 +60,7 @@ https://mscdownload.pages.dev/
 
 - **Store**：单例 + 订阅模式，`store.subscribe` 增量渲染。除常规状态外，维护三套曲目集合：`visibleTracks`（当前渲染）、`allTracks`（全选）、`filteredTracks`（筛选结果），多选 / 条件选择依赖这三套集合。
 - **Router**：基于 `location.hash`，同步 `playbackOpen` / `search.detail` / `view` 到 URL，支持前进后退与分享链接。路由形态：`#/song/:id`、`#/song/:id?mode=mv`、`#/mv/:mvid`、`#/artist|album|playlist/:id`、`#/search?q=&type=&page=`、`#/queue|downloads|status|settings|myfavorites`。
-- **Proxy（可选）**：`functions/proxy.js` 运行于 Cloudflare Edge，处理 CORS、Range 透传、SSRF 防护（拒绝本地 / 内网地址），并**拒绝 3xx 重定向**（`redirect: 'manual'`）。默认关闭，用户在设置里开启 `apiProxy` / `playProxy` / `downloadProxy` 后才生效。
+- **Proxy（已禁用）**：原 `functions/proxy.js` 边缘代理已删除，设置面板中的代理开关也已禁用；`config.proxy` 字段保留但默认留空。
 - **Wiki Worker**：`src/wiki-worker.js` 为独立 module Worker，按批次并发抓取百科（并发 4、批次 16），结果写入 IndexedDB（`mscd-wiki`）。
 - **Downloader**：`src/downloader.js` 使用 File System Access API 的目录句柄持久化在 IndexedDB（`mscd-fs`），支持 blob / stream / batch-zip 三种模式。
 
@@ -73,9 +74,8 @@ https://mscdownload.pages.dev/
 ├── styles.css                    # 全量样式
 ├── tokens.css                    # 基底变量（布局尺寸、字体、缓动、圆角、兜底配色）
 ├── wrangler.toml                 # Cloudflare Pages 项目配置
-├── .assetsignore                 # 部署时排除 docs/
-├── functions/
-│   └── proxy.js                  # Cloudflare Pages Function 代理
+├── edgeone.json                  # EdgeOne Makers 项目配置（纯静态，无构建）
+├── .assetsignore                 # Cloudflare Pages 部署时排除 docs/
 ├── themes/
 │   ├── index.json                # 主题清单
 │   ├── mono/theme.css            # 默认主题
@@ -115,7 +115,7 @@ https://mscdownload.pages.dev/
 
 ```js
 export const config = {
-    proxy: 'https://your-project.pages.dev/proxy?url=',
+    proxy: '', // 可选：自建代理前缀，如 'https://your-proxy.example.com/?url='
 
     backends: {
         netease: { base: 'https://your-netease-api.example.com/' },
@@ -183,6 +183,8 @@ export const config = {
 
 ## 部署
 
+项目为纯静态站点（无构建步骤），同一份代码可同时部署到 Cloudflare Pages 和 EdgeOne Makers，两个平台的配置文件互不干扰。
+
 ### Cloudflare Pages
 
 1. Fork 本仓库。
@@ -190,13 +192,20 @@ export const config = {
 3. 构建配置：
    - **Build command**：留空
    - **Build output directory**：`/`
-4. `functions/proxy.js` 会被自动识别为 Pages Functions，部署后生效。
-5. 将 `config.js` 中的 `proxy` 改为你的 Pages 域名，例如：
-   ```js
-   proxy: 'https://your-project.pages.dev/proxy?url=',
+4. `wrangler.toml` 为 Cloudflare Pages 项目配置；`.assetsignore` 会在部署时排除 `docs/`。
+5. 升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
+
+### EdgeOne Makers
+
+1. Fork 本仓库（或直接使用本仓库）。
+2. 腾讯云 EdgeOne 控制台 → Makers → 创建项目 → 导入 Git 仓库，选择仓库与 `main` 分支。
+3. 框架预设选「其他 / 静态站点」。`edgeone.json` 已声明空构建命令、空安装命令与根目录输出（`outputDirectory: "./"`），会自动覆盖控制台里的构建配置，直接部署即可。
+4. 推送 `main` 分支会自动触发部署；也可用 CLI 本地预览或部署：
+   ```bash
+   npx edgeone makers dev      # 本地预览，默认 http://localhost:8088（需先登录）
+   npx edgeone makers deploy   # 部署（需先登录）
    ```
-   **不改会 404**——默认值 `https://mscdownload.legspcpd.asia/proxy?url=` 是演示站，你的 fork 没有这个域名。代理默认关闭（`settings.apiProxy` / `playProxy` / `downloadProxy` 全为 `false`），只有用户在设置里开启才走代理，主要用途是绕过音频源的 CORS 和跨域限制。
-6. `wrangler.toml` 的 `compatibility_date = "2024-07-17"`，升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
+5. 站点使用 hash 路由，无需配置 SPA 重写；如需自定义响应头、重定向或重写，在 `edgeone.json` 的 `headers` / `redirects` / `rewrites` 中配置。
 
 **CDN 依赖**：
 
@@ -224,13 +233,14 @@ export const config = {
 python -m http.server 8080
 ```
 
-或使用 Wrangler：
+或使用平台 CLI：
 
 ```bash
-npx wrangler pages dev . --port 8080
+npx wrangler pages dev . --port 8080   # Cloudflare Pages
+npx edgeone makers dev                 # EdgeOne Makers，默认 8088 端口（需先登录）
 ```
 
-打开 `http://localhost:8080`。
+打开 `http://localhost:8080`（EdgeOne CLI 为 `http://localhost:8088`）。
 
 **ES Modules 受同源策略限制，不能直接以 `file://` 协议打开 `index.html`。**
 

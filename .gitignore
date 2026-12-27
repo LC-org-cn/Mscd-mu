@@ -7,6 +7,9 @@
 .wrangler/
 .dev.vars
 
+# EdgeOne Makers 本地状态与构建产物
+.edgeone/
+
 # 依赖与包管理
 node_modules/
 package-lock.json
@@ -22,3 +25,6 @@ Thumbs.db
 # 日志
 *.log
 npm-debug.log*
+
+# 本地缓存与临时文件（统一留在项目内，不写 C 盘）
+.cache/
