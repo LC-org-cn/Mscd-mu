@@ -220,7 +220,7 @@ export const config = {
 
 代理默认关闭，用户在设置里开启「接口请求使用代理 / 播放使用代理 / 下载使用代理」后才会走同源 `/proxy?url=`。代理已做防滥用限制：只代理白名单主机，不会成为任意网站的开放代理。
 
-**使用自建反代 CDN（如 AxisNow）**：如果音频 / 封面 / 接口地址换成了自己的反代域名，把该域名加进 `config.js` 的 `proxyAllowedHosts`（如 `['cdn.example.com']` 或 `['.example.com']` 匹配子域名），或设置环境变量 `PROXY_ALLOWED_HOSTS`；`config.backends.*.base` 与 `config.wiki.*` 里的域名会自动加入白名单。如果站点本身挂在反代 CDN 后面，现代浏览器的 `Sec-Fetch-Site: same-origin` 会直接放行，无需额外配置；极老浏览器可把公开域名加到 `config.proxyAllowedOrigins`。
+**使用自建反代 CDN（如 AxisNow）**：`config.js` 的 `proxyAllowedHosts` 已预置 AxisNow 的 `alidns-3.com`、`alidns-2.com` 及其子域名；如果音频 / 封面 / 接口地址换成了其他反代域名，把该域名加进 `proxyAllowedHosts`（如 `'cdn.example.com'` 或 `'.example.com'` 匹配子域名），或设置环境变量 `PROXY_ALLOWED_HOSTS`；`config.backends.*.base` 与 `config.wiki.*` 里的域名会自动加入白名单。如果站点本身挂在反代 CDN 后面，现代浏览器的 `Sec-Fetch-Site: same-origin` 会直接放行，无需额外配置；极老浏览器可把公开域名加到 `config.proxyAllowedOrigins`。
 
 两个平台都可通过项目环境变量调整（Cloudflare Pages：项目设置 → 环境变量；EdgeOne Makers：项目设置 → 环境变量）：
 

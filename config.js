@@ -2,7 +2,13 @@ export const config = {
     backend: 'https://api.qijieya.cn/meting/',
     proxy: '/proxy?url=',
     // 额外允许代理的目标主机（如自建反代 CDN 域名），支持 '.example.com' 匹配子域名
-    proxyAllowedHosts: [],
+    // 已预置 AxisNow 反代 CDN 域名（含子域名）
+    proxyAllowedHosts: [
+        'alidns-3.com',
+        '.alidns-3.com',
+        'alidns-2.com',
+        '.alidns-2.com',
+    ],
     // 额外允许跨域调用代理的站点 Origin（站点本身挂在反代 CDN 后面时通常不需要）
     proxyAllowedOrigins: [],
 
