@@ -225,6 +225,20 @@ export class ThemeManager {
         if (domTheme && domTheme === resolved) {
             this.currentThemeId = domTheme;
             this.applyDom('', '', resolvedMode);
+            const meta = this.getThemeMeta(resolved);
+            if (meta && meta.js) {
+                const token = ++this.pendingToken;
+                this.loadThemeModule(meta, token).then((loaded) => {
+                    if (this.pendingToken !== token) return;
+                    if (this.activeCleanup) {
+                        try { this.activeCleanup(); } catch (e) { console.error('[theme] cleanup failed:', e); }
+                    }
+                    this.activeCleanup = loaded.cleanup;
+                    this.activeListeners = loaded.listeners;
+                }).catch((e) => {
+                    if (this.pendingToken === token) console.warn('[theme] module load failed:', e);
+                });
+            }
         } else if (resolved) {
             this.activate(resolved, { silent: true });
         }

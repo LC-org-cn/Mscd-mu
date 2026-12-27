@@ -13,12 +13,17 @@
         // Pre-paint theme resolve so dark mode never flashes light on load.
         (function () {
             var mode = 'auto';
+            var themeId = '';
             try {
                 var raw = localStorage.getItem('meting-app-state');
                 if (raw) {
                     var saved = JSON.parse(raw);
-                    var m = saved && saved.settings && saved.settings.themeMode;
-                    if (m === 'light' || m === 'dark' || m === 'auto') mode = m;
+                    var s = saved && saved.settings;
+                    if (s) {
+                        var m = s.themeMode;
+                        if (m === 'light' || m === 'dark' || m === 'auto') mode = m;
+                        if (typeof s.themeId === 'string') themeId = s.themeId;
+                    }
                 }
             } catch (e) { }
 
@@ -28,7 +33,10 @@
 
             var root = document.documentElement;
             root.style.setProperty('color-scheme', dark ? 'dark' : 'light');
-            root.style.setProperty('--bg-page', dark ? '#171717' : '#f0f0f0');
+            var pageBg = themeId === 'md3'
+                ? (dark ? '#141218' : '#FEF7FF')
+                : (dark ? '#171717' : '#f0f0f0');
+            root.style.setProperty('--bg-page', pageBg);
         })();
     </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
@@ -67,7 +75,10 @@
             root.setAttribute('data-theme', themeId);
             root.setAttribute('data-mode', resolved);
             root.style.setProperty('color-scheme', resolved);
-            root.style.setProperty('--bg-page', dark ? '#171717' : '#f0f0f0');
+            var pageBg = themeId === 'md3'
+                ? (dark ? '#141218' : '#FEF7FF')
+                : (dark ? '#171717' : '#f0f0f0');
+            root.style.setProperty('--bg-page', pageBg);
 
             if (themeId !== DEFAULT_THEME) {
                 var defaultLink = document.getElementById('theme-stylesheet');

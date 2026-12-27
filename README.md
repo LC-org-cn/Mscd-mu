@@ -85,7 +85,10 @@ https://mscdownload.pages.dev/
 ├── themes/
 │   ├── index.json                # 主题清单
 │   ├── mono/theme.css            # 默认主题
-│   └── mono-round/theme.css      # 圆角结构变体
+│   ├── mono-round/theme.css      # 圆角结构变体
+│   └── md3/
+│       ├── theme.css             # Material Design 3 主题（令牌 + 组件样式）
+│       └── theme.js              # 种子色动态生成 MD3 明暗色调板
 └── src/
     ├── api.js                    # Netease / Meting 双适配器
     ├── audio-effects.js          # Web Audio 音效链
