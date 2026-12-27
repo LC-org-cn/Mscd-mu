@@ -25,9 +25,9 @@ MSCD：以 NeteaseCloudMusicApi 为主后端、Meting API 为音频源的 Web �
 - 配置：`config.js`（后端地址、服务路由、超时重试、音质、MV、关于信息）。
 - 业务模块：`src/*.js`，按职责拆分（`api` / `store` / `player` / `views` / `components` / `downloader` / `router` / `theme-manager` / `virtual-list` 等）。
 - 样式与主题：`styles.css`、`tokens.css`、`themes/index.json`、`themes/<id>/theme.css`。
-- 部署：双平台 —— Cloudflare Pages（`wrangler.toml` + `.assetsignore`）与 EdgeOne Makers（`edgeone.json`），纯静态无构建步骤，两边配置互不干扰。EdgeOne 构建器会忽略点文件并复制仓库根目录全部文件（`docs/` 也会被部署）。
+- 部署：双平台 —— Cloudflare Pages（`wrangler.toml` + `_routes.json` + `.assetsignore`）与 EdgeOne Makers（`edgeone.json`），纯静态无构建步骤，两边配置互不干扰。EdgeOne 构建器会忽略点文件并复制仓库根目录全部文件（`docs/` 也会被部署），但会排除 `functions/` 与 `edge-functions/`。
 - 路由：hash 路由（`location.hash`），无需 SPA 重写；资源引用均为相对路径。
-- 注意：`functions/proxy.js` 与 `_routes.json` 已在 `71a4e92` 中删除，Proxy 功能已禁用。
+- Proxy：`functions/_proxy-core.js` 为共享核心，`functions/proxy.js`（CF Pages Function）与 `edge-functions/proxy.js`（EdgeOne Edge Function）为入口；`config.proxy = '/proxy?url='`。白名单默认取 `config.js` 的后端 / Wiki 域名 + `.music.126.net`，可用 `PROXY_ALLOWED_HOSTS` 等环境变量调整（见 README「代理配置」）。
 
 ## 本地运行
 

@@ -3111,8 +3111,7 @@ function openQuickDownloadSettingsModal(ctx) {
     {
         const group = el('div', { class: 'setting-group' });
         const cb = el('input', { type: 'checkbox' });
-        cb.checked = false;
-        cb.disabled = true;
+        cb.checked = !!get().downloadProxy;
         cb.addEventListener('change', () => {
             patchSettings({ downloadProxy: cb.checked });
         });
@@ -4895,8 +4894,6 @@ export function SettingsView(ctx) {
             },
         });
         apiProxyInput = apiProxyCb.input;
-        apiProxyInput.disabled = true;
-        apiProxyInput.checked = false;
 
         const playProxyCb = buildCheckbox({
             label: '播放使用代理',
@@ -4906,8 +4903,6 @@ export function SettingsView(ctx) {
             },
         });
         playProxyInput = playProxyCb.input;
-        playProxyInput.disabled = true;
-        playProxyInput.checked = false;
 
         const downloadProxyCb = buildCheckbox({
             label: '下载使用代理',
@@ -4917,8 +4912,6 @@ export function SettingsView(ctx) {
             },
         });
         downloadProxyInput = downloadProxyCb.input;
-        downloadProxyInput.disabled = true;
-        downloadProxyInput.checked = false;
 
         proxyGroup.appendChild(el('div', { class: 'setting-checkboxes' },
             apiProxyCb.node,
@@ -5236,15 +5229,15 @@ export function SettingsView(ctx) {
         }
 
         if (apiProxyInput) {
-            const want = false;
+            const want = !!settings.apiProxy;
             if (apiProxyInput.checked !== want) apiProxyInput.checked = want;
         }
         if (playProxyInput) {
-            const want = false;
+            const want = !!settings.playProxy;
             if (playProxyInput.checked !== want) playProxyInput.checked = want;
         }
         if (downloadProxyInput) {
-            const want = false;
+            const want = !!settings.downloadProxy;
             if (downloadProxyInput.checked !== want) downloadProxyInput.checked = want;
         }
 

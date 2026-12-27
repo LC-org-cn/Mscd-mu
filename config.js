@@ -1,6 +1,6 @@
 export const config = {
     backend: 'https://api.qijieya.cn/meting/',
-    proxy: '',
+    proxy: '/proxy?url=',
 
     backends: {
         meting: {

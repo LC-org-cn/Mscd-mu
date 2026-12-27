@@ -60,7 +60,7 @@ https://mscdownload.pages.dev/
 
 - **Store**：单例 + 订阅模式，`store.subscribe` 增量渲染。除常规状态外，维护三套曲目集合：`visibleTracks`（当前渲染）、`allTracks`（全选）、`filteredTracks`（筛选结果），多选 / 条件选择依赖这三套集合。
 - **Router**：基于 `location.hash`，同步 `playbackOpen` / `search.detail` / `view` 到 URL，支持前进后退与分享链接。路由形态：`#/song/:id`、`#/song/:id?mode=mv`、`#/mv/:mvid`、`#/artist|album|playlist/:id`、`#/search?q=&type=&page=`、`#/queue|downloads|status|settings|myfavorites`。
-- **Proxy（已禁用）**：原 `functions/proxy.js` 边缘代理已删除，设置面板中的代理开关也已禁用；`config.proxy` 字段保留但默认留空。
+- **Proxy（可选，防滥用）**：`functions/proxy.js`（Cloudflare Pages Function）与 `edge-functions/proxy.js`（EdgeOne Edge Function）共用 `functions/_proxy-core.js`。仅允许代理白名单主机（默认：`config.js` 中配置的后端 / Wiki 域名 + `.music.126.net`，可用环境变量 `PROXY_ALLOWED_HOSTS` 追加）；拒绝内网 / 本地地址、非 443 端口、带凭据 URL 与 3xx 重定向；仅允许 GET / HEAD / OPTIONS；仅放行 JSON / 文本 / 音频 / 图片 / 视频等响应类型并限制单响应大小；CORS 仅允许同源（可用 `PROXY_ALLOWED_ORIGINS` 追加）；按 IP 与全局限流。默认关闭，用户在设置里开启 `apiProxy` / `playProxy` / `downloadProxy` 后才生效。
 - **Wiki Worker**：`src/wiki-worker.js` 为独立 module Worker，按批次并发抓取百科（并发 4、批次 16），结果写入 IndexedDB（`mscd-wiki`）。
 - **Downloader**：`src/downloader.js` 使用 File System Access API 的目录句柄持久化在 IndexedDB（`mscd-fs`），支持 blob / stream / batch-zip 三种模式。
 
@@ -75,7 +75,13 @@ https://mscdownload.pages.dev/
 ├── tokens.css                    # 基底变量（布局尺寸、字体、缓动、圆角、兜底配色）
 ├── wrangler.toml                 # Cloudflare Pages 项目配置
 ├── edgeone.json                  # EdgeOne Makers 项目配置（纯静态，无构建）
-├── .assetsignore                 # Cloudflare Pages 部署时排除 docs/
+├── _routes.json                  # Cloudflare Pages Functions 路由（仅 /proxy）
+├── .assetsignore                 # Cloudflare Pages 部署时排除 docs/、edge-functions/
+├── functions/
+│   ├── _proxy-core.js            # 代理核心逻辑（CF / EdgeOne 共用）
+│   └── proxy.js                  # Cloudflare Pages Function 入口
+├── edge-functions/
+│   └── proxy.js                  # EdgeOne Edge Function 入口
 ├── themes/
 │   ├── index.json                # 主题清单
 │   ├── mono/theme.css            # 默认主题
@@ -115,7 +121,7 @@ https://mscdownload.pages.dev/
 
 ```js
 export const config = {
-    proxy: '', // 可选：自建代理前缀，如 'https://your-proxy.example.com/?url='
+    proxy: '/proxy?url=', // 同源代理前缀；也可改为自建代理，如 'https://your-proxy.example.com/?url='
 
     backends: {
         netease: { base: 'https://your-netease-api.example.com/' },
@@ -192,7 +198,7 @@ export const config = {
 3. 构建配置：
    - **Build command**：留空
    - **Build output directory**：`/`
-4. `wrangler.toml` 为 Cloudflare Pages 项目配置；`.assetsignore` 会在部署时排除 `docs/`。
+4. `wrangler.toml` 为 Cloudflare Pages 项目配置；`functions/proxy.js` 会被自动识别为 Pages Function（`/proxy`），`_routes.json` 把函数调用限制在 `/proxy` 路由，静态资源不消耗函数额度；`.assetsignore` 会在部署时排除 `docs/` 与 `edge-functions/`。
 5. 升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
 
 ### EdgeOne Makers
@@ -200,12 +206,27 @@ export const config = {
 1. Fork 本仓库（或直接使用本仓库）。
 2. 腾讯云 EdgeOne 控制台 → Makers → 创建项目 → 导入 Git 仓库，选择仓库与 `main` 分支。
 3. 框架预设选「其他 / 静态站点」。`edgeone.json` 已声明空构建命令、空安装命令与根目录输出（`outputDirectory: "./"`），会自动覆盖控制台里的构建配置，直接部署即可。
-4. 推送 `main` 分支会自动触发部署；也可用 CLI 本地预览或部署：
+4. `edge-functions/proxy.js` 会被自动识别为 Edge Function（路由 `/proxy`）；`functions/` 与 `edge-functions/` 不会作为静态资源部署。
+5. 推送 `main` 分支会自动触发部署；也可用 CLI 本地预览或部署：
    ```bash
    npx edgeone makers dev      # 本地预览，默认 http://localhost:8088（需先登录）
    npx edgeone makers deploy   # 部署（需先登录）
    ```
-5. 站点使用 hash 路由，无需配置 SPA 重写；如需自定义响应头、重定向或重写，在 `edgeone.json` 的 `headers` / `redirects` / `rewrites` 中配置。
+6. 站点使用 hash 路由，无需配置 SPA 重写；如需自定义响应头、重定向或重写，在 `edgeone.json` 的 `headers` / `redirects` / `rewrites` 中配置。
+
+### 代理配置（可选）
+
+代理默认关闭，用户在设置里开启「接口请求使用代理 / 播放使用代理 / 下载使用代理」后才会走同源 `/proxy?url=`。代理已做防滥用限制，两个平台都通过项目环境变量调整（Cloudflare Pages：项目设置 → 环境变量；EdgeOne Makers：项目设置 → 环境变量）：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PROXY_ALLOWED_HOSTS` | 空 | 额外允许代理的主机，逗号分隔；`.example.com` 匹配其子域名。默认已包含 `config.js` 里的后端 / Wiki 域名与 `.music.126.net` |
+| `PROXY_ALLOWED_ORIGINS` | 空 | 额外允许跨域调用代理的 Origin（默认仅同源） |
+| `PROXY_RATE_LIMIT_PER_MINUTE` | `1200` | 每 IP 每分钟请求上限，`0` 关闭 |
+| `PROXY_RATE_LIMIT_PER_DAY` | `20000` | 每 IP 每天请求上限，`0` 关闭 |
+| `PROXY_GLOBAL_RATE_LIMIT_PER_MINUTE` | `3000` | 每边缘节点每分钟全局上限，`0` 关闭 |
+| `PROXY_MAX_RESPONSE_BYTES` | `209715200` | 单响应最大字节数（200MB） |
+| `PROXY_BLOCKED_IPS` | 空 | 额外封禁的客户端 IP，逗号分隔 |
 
 **CDN 依赖**：
 
