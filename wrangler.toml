@@ -1,6 +1,12 @@
-# Cloudflare Pages 配置（wrangler pages deploy / Pages Git 集成）
-# 如果使用 Cloudflare 新控制台的 Workers Builds（默认部署命令 npx wrangler deploy），
-# 请改用 wrangler.worker.toml：npx wrangler deploy --config wrangler.worker.toml
+# Cloudflare Workers（Workers Builds / 新控制台 Create application 默认流程）
+# 部署：npx wrangler deploy
+# 本地开发：npx wrangler dev
+# Workers Builds 会自动注入 WRANGLER_CI_OVERRIDE_NAME，Wrangler 会自动用它覆盖下面的 name
 name = "mscdownload"
-pages_build_output_dir = "."
+main = "worker.js"
 compatibility_date = "2024-07-17"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/proxy", "/proxy/*"]
