@@ -23,7 +23,7 @@ import {
     runWikiForTracks,
     openConditionSelect,
 } from './src/views.js';
-import { Toast, closeAllMenus, AccountButton, openModal, icon, confirmDialog, Dropdown, shareSong, openShareCardModal, openAboutModal, shouldShowAbout, SongRow, renderArtistInto, syncCommitUnreadDot } from './src/components.js';
+import { Toast, closeAllMenus, AccountButton, openModal, icon, confirmDialog, Dropdown, shareSong, openShareCardModal, openAboutModal, SongRow, renderArtistInto, syncCommitUnreadDot } from './src/components.js';
 import { initRouter } from './src/router.js';
 import { initWikiProgressUI, getAllWiki, collectWikiOptions } from './src/wiki.js';
 import { initPlaybackView } from './src/playback-view.js';
@@ -32,6 +32,7 @@ import { initGlobalListGestures } from './src/list-gestures.js';
 import { MVPlayer } from './src/mv-player.js';
 import { AudioEffects, openAudioEffectsModal } from './src/audio-effects.js';
 import { ThemeManager } from './src/theme-manager.js';
+import { initMd3Motion } from './src/md3-motion.js';
 import { TopListsView, createToplistsActions } from './src/toplists.js';
 import { initSearchSuggest, recordSearchHistory } from './src/search-suggest.js';
 
@@ -2408,6 +2409,9 @@ function mountView(viewName) {
 
     if (instance) {
         contentEl.appendChild(instance.node);
+        contentEl.classList.remove('md3-view-enter');
+        void contentEl.offsetWidth;
+        contentEl.classList.add('md3-view-enter');
         currentViewInstance = instance;
         syncPlayingRows();
     }
@@ -2625,12 +2629,6 @@ initQueuePanel(ctx);
     });
 })();
 
-(function scheduleAboutAutoShow() {
-    if (!shouldShowAbout(config)) return;
-    const fire = () => setTimeout(() => openAboutModal(ctx), 600);
-    if (document.readyState === 'complete') fire();
-    else window.addEventListener('load', fire, { once: true });
-})();
 (async function bootstrapWiki() {
     try {
         const map = await getAllWiki();
@@ -2807,5 +2805,6 @@ initSidebarResizer();
 })();
 
 themeManager.init();
+initMd3Motion();
 
 window.__app = ctx;

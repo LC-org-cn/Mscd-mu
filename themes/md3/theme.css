@@ -2867,3 +2867,1983 @@
         width: calc(100vw - 48px);
     }
 }
+
+/* ==================== 25. MD3 动效系统 ==================== */
+@keyframes md3-view-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes md3-theme-enter {
+    from {
+        opacity: 0;
+        transform: scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes md3-ripple {
+    0% {
+        transform: scale(0);
+        opacity: .2;
+    }
+    70% {
+        opacity: .12;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+@keyframes md3-card-pop {
+    0% {
+        transform: scale(.97);
+    }
+    55% {
+        transform: scale(1.015);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes md3-badge-pop {
+    0% {
+        transform: scale(.6);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes md3-nav-pill {
+    0% {
+        transform: translateX(-50%) scale(.6);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+    }
+}
+
+:root[data-theme="md3"] .content-area.md3-view-enter > * {
+    animation: md3-view-enter 340ms var(--ease-emphasized) both;
+}
+
+:root[data-theme="md3"].md3-theme-enter .layout {
+    animation: md3-theme-enter 420ms var(--ease-emphasized);
+}
+
+.md3-ripple-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.md3-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .18;
+    transform: scale(0);
+    animation: md3-ripple 520ms var(--ease-standard) forwards;
+    pointer-events: none;
+}
+
+:root[data-theme="md3"] :is(
+    .ena-btn,
+    .home-action,
+    .theme-card,
+    .side-nav a,
+    .song-action,
+    .song-menu-trigger,
+    .collection-card,
+    .toplist-podium__item,
+    .search-tab,
+    .task-filter__btn,
+    .multi-select-action,
+    .player-more-item,
+    .account-menu__item,
+    .ena-dropdown__trigger,
+    .ena-modal__close,
+    .task-track__btn,
+    .wiki-progress-cancel,
+    .playback-mobile-btn,
+    .playback-tab,
+    .playback-lyric-tools .ena-btn--icon,
+    .song-menu-item,
+    .ena-dropdown__item,
+    .search-suggest__item,
+    .mobile-more-item,
+    .view-switcher-item,
+    .mv-quality-item,
+    .mosaic-menu-item,
+    .playback-mobile-more-item,
+    .player-play,
+    .player-controls .ena-btn--icon,
+    .player-right .ena-btn--icon,
+    .top-bar-actions .ena-btn--icon,
+    .mobile-more-btn,
+    .account-btn,
+    .search-wrap > .ena-btn
+) {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 120ms var(--ease-standard),
+        background-color .2s var(--ease-standard),
+        color .2s var(--ease-standard),
+        box-shadow .2s var(--ease-standard),
+        border-color .2s var(--ease-standard),
+        opacity .2s var(--ease-standard);
+}
+
+:root[data-theme="md3"] :is(
+    .ena-btn,
+    .home-action,
+    .theme-card,
+    .side-nav a,
+    .song-action,
+    .song-menu-trigger,
+    .collection-card,
+    .toplist-podium__item,
+    .search-tab,
+    .task-filter__btn,
+    .multi-select-action,
+    .player-more-item,
+    .account-menu__item,
+    .ena-dropdown__trigger,
+    .ena-modal__close,
+    .task-track__btn,
+    .wiki-progress-cancel,
+    .playback-mobile-btn,
+    .playback-tab,
+    .playback-lyric-tools .ena-btn--icon,
+    .song-menu-item,
+    .ena-dropdown__item,
+    .search-suggest__item,
+    .mobile-more-item,
+    .view-switcher-item,
+    .mv-quality-item,
+    .mosaic-menu-item,
+    .playback-mobile-more-item,
+    .player-play,
+    .player-controls .ena-btn--icon,
+    .player-right .ena-btn--icon,
+    .top-bar-actions .ena-btn--icon,
+    .mobile-more-btn,
+    .account-btn,
+    .search-wrap > .ena-btn
+):active {
+    transform: scale(.97);
+}
+
+:root[data-theme="md3"] .home-action:hover,
+:root[data-theme="md3"] .theme-card:hover,
+:root[data-theme="md3"] .collection-card:hover,
+:root[data-theme="md3"] .toplist-podium__item:hover {
+    transform: translateY(-2px);
+}
+
+:root[data-theme="md3"] .home-action:active,
+:root[data-theme="md3"] .theme-card:active,
+:root[data-theme="md3"] .collection-card:active,
+:root[data-theme="md3"] .toplist-podium__item:active {
+    transform: translateY(0) scale(.98);
+}
+
+:root[data-theme="md3"] .home-action__icon {
+    transition: background-color .2s var(--ease-standard), transform .25s var(--ease-emphasized);
+}
+
+:root[data-theme="md3"] .home-action:hover .home-action__icon {
+    transform: scale(1.08);
+}
+
+:root[data-theme="md3"] .theme-card.is-active {
+    animation: md3-card-pop 360ms var(--ease-emphasized);
+}
+
+:root[data-theme="md3"] .theme-card.is-active .theme-card__badge {
+    animation: md3-badge-pop 320ms var(--ease-emphasized);
+}
+
+:root[data-theme="md3"] .ena-modal__panel {
+    transform: translateY(18px) scale(.96);
+    opacity: 0;
+    transition:
+        transform 320ms var(--ease-emphasized),
+        opacity 200ms var(--ease-standard),
+        clip-path .3s var(--ease-standard);
+}
+
+:root[data-theme="md3"] .ena-modal.is-open .ena-modal__panel {
+    transform: none;
+    opacity: 1;
+}
+
+:root[data-theme="md3"] .ena-modal__overlay {
+    transition: opacity .28s var(--ease-standard);
+}
+
+:root[data-theme="md3"] .playback-overlay__inner {
+    opacity: 0;
+    transform: translateY(24px) scale(.985);
+    transition:
+        opacity 260ms var(--ease-standard),
+        transform 420ms var(--ease-emphasized);
+}
+
+:root[data-theme="md3"] body.playback-open .playback-overlay__inner {
+    opacity: 1;
+    transform: none;
+}
+
+:root[data-theme="md3"] .playback-overlay__top {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+        opacity 240ms var(--ease-standard) 80ms,
+        transform 320ms var(--ease-emphasized) 80ms;
+}
+
+:root[data-theme="md3"] body.playback-open .playback-overlay__top {
+    opacity: 1;
+    transform: none;
+}
+
+:root[data-theme="md3"] .playback-cover {
+    transform: scale(.92);
+    transition: transform 460ms var(--ease-emphasized), box-shadow .3s var(--ease-standard);
+}
+
+:root[data-theme="md3"] body.playback-open .playback-cover {
+    transform: scale(1);
+}
+
+:root[data-theme="md3"] :is(
+    .player-more-menu,
+    .account-menu,
+    .song-menu-panel,
+    .ena-dropdown__menu,
+    .search-suggest,
+    .multi-select-menu,
+    .mobile-more-menu,
+    .playback-mobile-more-menu,
+    .view-switcher-menu,
+    .mv-quality-menu,
+    .mosaic-menu-panel
+) {
+    opacity: 0;
+    transform: translateY(-6px) scale(.96);
+    transform-origin: top center;
+    transition:
+        clip-path .25s var(--ease-standard),
+        opacity .18s var(--ease-standard),
+        transform .25s var(--ease-emphasized),
+        visibility .25s;
+}
+
+:root[data-theme="md3"] :is(
+    .player-more-menu.is-open,
+    .account-menu.is-open,
+    .ena-dropdown__menu.is-open,
+    .search-suggest.is-open,
+    .multi-select-menu.is-open,
+    .mobile-more-menu.is-open,
+    .view-switcher-menu.is-open,
+    .mv-quality-menu.is-open,
+    .mosaic-menu-panel.is-open
+) {
+    opacity: 1;
+    transform: none;
+}
+
+:root[data-theme="md3"] .song-menu.is-open .song-menu-panel,
+:root[data-theme="md3"] .playback-mobile-more-wrap.is-open .playback-mobile-more-menu {
+    opacity: 1;
+    transform: none;
+}
+
+:root[data-theme="md3"] .player-more-menu {
+    transform-origin: bottom right;
+}
+
+:root[data-theme="md3"] .account-menu,
+:root[data-theme="md3"] .song-menu-panel {
+    transform-origin: top right;
+}
+
+:root[data-theme="md3"] .playback-mobile-more-menu {
+    transform-origin: bottom center;
+}
+
+:root[data-theme="md3"] .player-info:hover .player-cover {
+    transform: scale(1.04);
+}
+
+:root[data-theme="md3"] .player-info:active .player-cover {
+    transform: scale(.96);
+}
+
+:root[data-theme="md3"] .song-row:hover .song-cover {
+    transform: scale(1.04);
+}
+
+:root[data-theme="md3"] .song-cover {
+    transition: transform .25s var(--ease-emphasized);
+}
+
+/* ==================== 26. MD3 尺寸归一化 ==================== */
+:root[data-theme="md3"] .ena-btn {
+    min-height: 40px;
+    padding: 10px 24px;
+    font-size: .875rem;
+    gap: 8px;
+}
+
+:root[data-theme="md3"] .ena-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+:root[data-theme="md3"] .ena-btn--sm {
+    min-height: 36px;
+    padding: 8px 16px;
+    font-size: .8125rem;
+}
+
+:root[data-theme="md3"] .ena-btn--sm svg {
+    width: 18px;
+    height: 18px;
+}
+
+:root[data-theme="md3"] .ena-btn--icon {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .ena-btn--icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .search-wrap {
+    height: 56px;
+}
+
+:root[data-theme="md3"] .search-wrap .ena-input {
+    height: 56px;
+    padding: 0 8px 0 40px;
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .search-wrap .ena-input-icon {
+    width: 18px;
+    height: 18px;
+    left: 16px;
+}
+
+:root[data-theme="md3"] .search-wrap > .ena-btn {
+    height: 48px;
+    margin: 4px 4px 4px 0;
+    padding: 0 22px;
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .search-wrap .ena-dropdown,
+:root[data-theme="md3"] .search-wrap .ena-select {
+    height: 56px;
+}
+
+:root[data-theme="md3"] .search-wrap .ena-dropdown__trigger,
+:root[data-theme="md3"] .search-wrap .ena-select {
+    font-size: .8125rem;
+}
+
+:root[data-theme="md3"] .top-bar {
+    padding: 0 20px;
+}
+
+:root[data-theme="md3"] .top-bar-actions {
+    gap: 4px;
+}
+
+:root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .top-bar-actions .ena-btn--icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .account-btn {
+    min-height: 40px;
+    padding: 6px 16px 6px 8px;
+    font-size: .8125rem;
+}
+
+:root[data-theme="md3"] .account-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .account-btn__avatar {
+    width: 28px;
+    height: 28px;
+}
+
+:root[data-theme="md3"] .mobile-more-btn {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .mobile-more-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .home-welcome {
+    margin-bottom: 40px;
+}
+
+:root[data-theme="md3"] .home-title {
+    font-size: 2.75rem;
+}
+
+:root[data-theme="md3"] .home-action {
+    padding: 24px 16px;
+    gap: 12px;
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .home-action__icon {
+    width: 48px;
+    height: 48px;
+}
+
+:root[data-theme="md3"] .home-action__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+:root[data-theme="md3"] .theme-card::before {
+    height: 72px;
+}
+
+:root[data-theme="md3"] .theme-card__meta {
+    padding: 12px 14px;
+}
+
+:root[data-theme="md3"] .theme-card__name {
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .theme-card__author {
+    font-size: .75rem;
+}
+
+:root[data-theme="md3"] .theme-card__badge {
+    font-size: .6875rem;
+    padding: 2px 8px;
+}
+
+:root[data-theme="md3"] .song-row {
+    padding: 10px 14px;
+    gap: 12px;
+    min-height: 60px;
+}
+
+:root[data-theme="md3"] .song-row:has(.song-select):not(.song-row--detail) {
+    padding-left: 52px;
+}
+
+:root[data-theme="md3"] .song-cover {
+    width: 44px;
+    height: 44px;
+}
+
+:root[data-theme="md3"] .song-cover svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .song-title {
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .song-artist,
+:root[data-theme="md3"] .song-album {
+    font-size: .75rem;
+}
+
+:root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action,
+:root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action svg,
+:root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .queue-view .song-row:has(.song-select):not(.song-row--detail),
+:root[data-theme="md3"] .downloads-view .song-row:has(.song-select):not(.song-row--detail) {
+    padding-left: 52px !important;
+}
+
+:root[data-theme="md3"] .song-select {
+    width: 24px;
+    height: 24px;
+}
+
+:root[data-theme="md3"] .song-select .box {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .view-toolbar {
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+:root[data-theme="md3"] .view-search {
+    flex: 0 1 320px;
+    max-width: 320px;
+}
+
+:root[data-theme="md3"] .view-search .ena-input {
+    height: 40px;
+    padding: 0 12px 0 36px;
+    font-size: .8125rem;
+}
+
+:root[data-theme="md3"] .view-search .ena-input-icon {
+    width: 16px;
+    height: 16px;
+    left: 12px;
+}
+
+:root[data-theme="md3"] .empty-state,
+:root[data-theme="md3"] .loading-state,
+:root[data-theme="md3"] .error-state {
+    padding: 64px 20px;
+    gap: 16px;
+}
+
+:root[data-theme="md3"] .empty-state svg,
+:root[data-theme="md3"] .error-state svg {
+    width: 56px;
+    height: 56px;
+}
+
+:root[data-theme="md3"] .empty-state p,
+:root[data-theme="md3"] .loading-state p,
+:root[data-theme="md3"] .error-state p {
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .player-bar {
+    padding: 8px 24px;
+    gap: 16px;
+}
+
+:root[data-theme="md3"] .player-cover {
+    width: 44px;
+    height: 44px;
+}
+
+:root[data-theme="md3"] .player-title {
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .player-artist {
+    font-size: .75rem;
+}
+
+:root[data-theme="md3"] .player-controls .ena-btn--icon,
+:root[data-theme="md3"] .player-right .ena-btn--icon {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .player-controls .ena-btn--icon svg,
+:root[data-theme="md3"] .player-right .ena-btn--icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .player-controls .player-play {
+    width: 48px;
+    height: 48px;
+}
+
+:root[data-theme="md3"] .player-controls .player-play svg {
+    width: 22px;
+    height: 22px;
+}
+
+:root[data-theme="md3"] .playback-overlay__top .ena-btn--icon {
+    width: 44px;
+    height: 44px;
+}
+
+:root[data-theme="md3"] .playback-overlay__top .ena-btn--icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+:root[data-theme="md3"] .playback-tabs .search-tab {
+    padding: 10px 16px;
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .playback-lyric-tools {
+    gap: 6px;
+    padding: 6px;
+    background: var(--md-sys-color-surface-container);
+    border-radius: 999px;
+    box-shadow: var(--md-sys-elevation-1);
+}
+
+:root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon {
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .playback-lyric-tools__label {
+    font-size: .875rem;
+}
+
+:root[data-theme="md3"] .playback-lyric-tools__val {
+    font-size: .75rem;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--small {
+    width: 40px;
+    height: 40px;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--small svg {
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--medium {
+    width: 44px;
+    height: 44px;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--medium svg {
+    width: 22px;
+    height: 22px;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--large {
+    width: 56px;
+    height: 56px;
+}
+
+:root[data-theme="md3"] .playback-mobile-btn--large svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* ==================== 27. 移动端尺寸与布局 ==================== */
+@media (max-width: 900px) {
+    :root[data-theme="md3"] {
+        --top-bar-height: 56px;
+        --player-bar-height: 64px;
+        --mobile-nav-height: 64px;
+        --content-pad-x: 16px;
+    }
+
+    :root[data-theme="md3"] .content-area {
+        padding: 16px var(--content-pad-x) 24px;
+    }
+
+    :root[data-theme="md3"] .top-bar {
+        padding: 0 8px;
+        gap: 6px;
+    }
+
+    :root[data-theme="md3"] .search-wrap {
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input {
+        height: 48px;
+        padding: 0 8px 0 36px;
+        font-size: .875rem;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input-icon {
+        width: 18px;
+        height: 18px;
+        left: 12px;
+    }
+
+    :root[data-theme="md3"] .search-wrap > .ena-btn {
+        width: 40px;
+        height: 40px;
+        margin: 4px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 0;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions {
+        gap: 2px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .account-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        padding: 0;
+    }
+
+    :root[data-theme="md3"] .account-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .account-btn__avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .side-nav a {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        padding: 8px 4px 6px;
+        gap: 4px;
+        font-size: .72rem;
+        line-height: 1.15;
+        border-radius: 16px;
+    }
+
+    :root[data-theme="md3"] .side-nav a svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    :root[data-theme="md3"] .side-nav a::before {
+        top: 8px;
+        bottom: auto;
+        left: 50%;
+        width: 56px;
+        height: 30px;
+        transform: translateX(-50%) scale(.8);
+        opacity: 0;
+        border-radius: 999px;
+        transition:
+            transform .25s var(--ease-emphasized),
+            opacity .2s var(--ease-standard),
+            background-color .2s var(--ease-standard);
+    }
+
+    :root[data-theme="md3"] .side-nav a:hover::before,
+    :root[data-theme="md3"] .side-nav a.is-active::before {
+        width: 56px;
+        height: 30px;
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+    }
+
+    :root[data-theme="md3"] .side-nav a:hover::before {
+        background: var(--md-sys-state-hover);
+    }
+
+    :root[data-theme="md3"] .side-nav a.is-active::before {
+        background: var(--md-sys-color-secondary-container);
+        animation: md3-nav-pill 300ms var(--ease-emphasized);
+    }
+
+    :root[data-theme="md3"] .side-nav a:hover {
+        color: var(--md-sys-color-on-surface);
+    }
+
+    :root[data-theme="md3"] .side-nav a.is-active,
+    :root[data-theme="md3"] .side-nav a.is-active:hover {
+        color: var(--md-sys-color-on-secondary-container);
+    }
+
+    :root[data-theme="md3"] .player-bar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    :root[data-theme="md3"] .player-cover {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .player-title {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .player-artist {
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play {
+        width: 44px;
+        height: 44px;
+        margin: 0 -2px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .home-view {
+        padding: 16px 0;
+    }
+
+    :root[data-theme="md3"] .home-welcome {
+        margin-bottom: 24px;
+    }
+
+    :root[data-theme="md3"] .home-title {
+        font-size: 1.5rem;
+    }
+
+    :root[data-theme="md3"] .home-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        max-width: 100%;
+    }
+
+    :root[data-theme="md3"] .home-action {
+        flex: 0 0 auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        max-width: none;
+        min-height: 56px;
+        padding: 10px 16px;
+        gap: 14px;
+        font-size: .875rem;
+        border-radius: 16px;
+    }
+
+    :root[data-theme="md3"] .home-action__icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .home-action__icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    :root[data-theme="md3"] .home-action__text {
+        text-align: left;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    :root[data-theme="md3"] .theme-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    :root[data-theme="md3"] .theme-card::before {
+        height: 64px;
+    }
+
+    :root[data-theme="md3"] .theme-card__meta {
+        padding: 10px 12px;
+    }
+
+    :root[data-theme="md3"] .theme-card__name {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .theme-card__author {
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .theme-card__badge {
+        top: 6px;
+        right: 6px;
+        padding: 2px 6px;
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .song-row {
+        padding: 10px;
+        gap: 10px;
+        min-height: 56px;
+    }
+
+    :root[data-theme="md3"] .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 46px;
+    }
+
+    :root[data-theme="md3"] .queue-view .song-row:has(.song-select):not(.song-row--detail),
+    :root[data-theme="md3"] .downloads-view .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 46px !important;
+    }
+
+    :root[data-theme="md3"] .song-cover {
+        width: 44px;
+        height: 44px;
+    }
+
+    :root[data-theme="md3"] .song-title {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .song-artist {
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action svg,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .song-select {
+        left: 10px;
+        width: 24px;
+        height: 24px;
+    }
+
+    :root[data-theme="md3"] .song-select .box {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .view-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    :root[data-theme="md3"] .view-search {
+        flex: 1 1 100%;
+        max-width: none;
+        min-width: 0;
+        margin-right: 0;
+        order: -1;
+    }
+
+    :root[data-theme="md3"] .view-search .ena-input {
+        height: 44px;
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .view-toolbar .ena-btn--sm {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .view-toolbar .ena-btn--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .empty-state,
+    :root[data-theme="md3"] .loading-state,
+    :root[data-theme="md3"] .error-state {
+        padding: 40px 16px;
+        gap: 12px;
+    }
+
+    :root[data-theme="md3"] .empty-state svg,
+    :root[data-theme="md3"] .error-state svg {
+        width: 48px;
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .empty-state p,
+    :root[data-theme="md3"] .loading-state p,
+    :root[data-theme="md3"] .error-state p {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top {
+        padding: 8px 12px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__inner {
+        height: calc(100% - 56px - 104px);
+        margin-top: 56px;
+        padding: 0 16px 12px;
+        gap: 12px;
+    }
+
+    :root[data-theme="md3"] .playback-cover {
+        width: 48px;
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .playback-title {
+        font-size: 1rem;
+    }
+
+    :root[data-theme="md3"] .playback-artist {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .playback-album {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .playback-tabs .search-tab {
+        padding: 8px 12px;
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .playback-lyric {
+        padding-bottom: 56px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools {
+        position: absolute;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: linear-gradient(to top, var(--md-sys-color-surface) 55%, transparent);
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools__group {
+        flex-direction: row;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        background: var(--md-sys-color-surface-container);
+        border-radius: 999px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools__label {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools__val {
+        font-size: .6875rem;
+        padding: 0 4px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-bottom {
+        height: 104px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-progress-row {
+        height: 28px;
+        padding: 0 16px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-time {
+        font-size: .75rem;
+        min-width: 38px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-controls {
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium {
+        width: 44px;
+        height: 44px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large {
+        width: 56px;
+        height: 56px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* ==================== 28. 小屏手机 ==================== */
+@media (max-width: 380px) {
+    :root[data-theme="md3"] {
+        --top-bar-height: 52px;
+        --player-bar-height: 60px;
+        --mobile-nav-height: 60px;
+        --content-pad-x: 12px;
+    }
+
+    :root[data-theme="md3"] .top-bar {
+        padding: 0 6px;
+        gap: 4px;
+    }
+
+    :root[data-theme="md3"] .search-wrap {
+        height: 44px;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input {
+        height: 44px;
+        padding: 0 6px 0 32px;
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input-icon {
+        width: 16px;
+        height: 16px;
+        left: 10px;
+    }
+
+    :root[data-theme="md3"] .search-wrap > .ena-btn {
+        width: 36px;
+        height: 36px;
+        margin: 4px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+
+    :root[data-theme="md3"] .account-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn__avatar {
+        width: 28px;
+        height: 28px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .side-nav a {
+        padding: 6px 4px 4px;
+        gap: 3px;
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .side-nav a svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .side-nav a::before {
+        top: 7px;
+        width: 48px;
+        height: 30px;
+    }
+
+    :root[data-theme="md3"] .side-nav a:hover::before,
+    :root[data-theme="md3"] .side-nav a.is-active::before {
+        width: 48px;
+        height: 30px;
+    }
+
+    :root[data-theme="md3"] .home-welcome {
+        margin-bottom: 16px;
+    }
+
+    :root[data-theme="md3"] .home-title {
+        font-size: 1.35rem;
+    }
+
+    :root[data-theme="md3"] .home-action {
+        min-height: 48px;
+        padding: 8px 12px;
+        gap: 12px;
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .home-action__icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .home-action__icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .theme-grid {
+        gap: 8px;
+    }
+
+    :root[data-theme="md3"] .theme-card::before {
+        height: 56px;
+    }
+
+    :root[data-theme="md3"] .theme-card__meta {
+        padding: 8px 10px;
+    }
+
+    :root[data-theme="md3"] .theme-card__name {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .theme-card__author {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .song-row {
+        padding: 8px;
+        gap: 8px;
+        min-height: 52px;
+    }
+
+    :root[data-theme="md3"] .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 42px;
+    }
+
+    :root[data-theme="md3"] .queue-view .song-row:has(.song-select):not(.song-row--detail),
+    :root[data-theme="md3"] .downloads-view .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 42px !important;
+    }
+
+    :root[data-theme="md3"] .song-cover {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .song-title {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .song-artist {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action svg,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .song-select {
+        left: 8px;
+        width: 22px;
+        height: 22px;
+    }
+
+    :root[data-theme="md3"] .song-select .box {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .player-cover {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .player-title {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .player-artist {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__inner {
+        height: calc(100% - 52px - 104px);
+        margin-top: 52px;
+        padding: 0 12px 8px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .playback-tabs .search-tab {
+        padding: 6px 8px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools {
+        gap: 4px;
+        padding: 6px 8px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools .ena-btn--icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools__label {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools__val {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large {
+        width: 48px;
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* ==================== 29. 手表 / 超矮屏 ==================== */
+@media (max-height: 420px) {
+    :root[data-theme="md3"] {
+        --top-bar-height: 48px;
+        --player-bar-height: 52px;
+        --mobile-nav-height: 48px;
+        --content-pad-x: 10px;
+    }
+
+    :root[data-theme="md3"] .top-bar {
+        padding: 0 6px;
+        gap: 4px;
+    }
+
+    :root[data-theme="md3"] .search-wrap {
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input {
+        height: 40px;
+        padding: 0 6px 0 30px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .search-wrap .ena-input-icon {
+        width: 14px;
+        height: 14px;
+        left: 10px;
+    }
+
+    :root[data-theme="md3"] .search-wrap > .ena-btn {
+        width: 32px;
+        height: 32px;
+        margin: 4px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+    }
+
+    :root[data-theme="md3"] .account-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn__avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .side-nav a {
+        padding: 4px 2px;
+        gap: 0;
+        font-size: 0;
+    }
+
+    :root[data-theme="md3"] .side-nav a span {
+        display: none;
+    }
+
+    :root[data-theme="md3"] .side-nav a svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    :root[data-theme="md3"] .side-nav a::before {
+        top: 8px;
+        width: 44px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .side-nav a:hover::before,
+    :root[data-theme="md3"] .side-nav a.is-active::before {
+        width: 44px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .content-area {
+        padding: 8px 10px 12px;
+    }
+
+    :root[data-theme="md3"] .view-toolbar {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    :root[data-theme="md3"] .view-search .ena-input {
+        height: 40px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .view-toolbar .ena-btn--sm {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .empty-state,
+    :root[data-theme="md3"] .loading-state,
+    :root[data-theme="md3"] .error-state {
+        padding: 24px 12px;
+        gap: 8px;
+    }
+
+    :root[data-theme="md3"] .empty-state svg,
+    :root[data-theme="md3"] .error-state svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    :root[data-theme="md3"] .home-view {
+        padding: 8px 0;
+    }
+
+    :root[data-theme="md3"] .home-welcome {
+        margin-bottom: 12px;
+    }
+
+    :root[data-theme="md3"] .home-title {
+        font-size: 1.25rem;
+    }
+
+    :root[data-theme="md3"] .home-actions {
+        gap: 6px;
+    }
+
+    :root[data-theme="md3"] .home-action {
+        min-height: 44px;
+        padding: 6px 12px;
+        gap: 10px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .home-action__icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .home-action__icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .theme-grid {
+        gap: 8px;
+    }
+
+    :root[data-theme="md3"] .theme-card::before {
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .theme-card__meta {
+        padding: 8px 10px;
+    }
+
+    :root[data-theme="md3"] .theme-card__name {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .theme-card__author {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .song-row {
+        padding: 6px 8px;
+        gap: 8px;
+        min-height: 46px;
+    }
+
+    :root[data-theme="md3"] .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 40px;
+    }
+
+    :root[data-theme="md3"] .queue-view .song-row:has(.song-select):not(.song-row--detail),
+    :root[data-theme="md3"] .downloads-view .song-row:has(.song-select):not(.song-row--detail) {
+        padding-left: 40px !important;
+    }
+
+    :root[data-theme="md3"] .song-cover {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .song-title {
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .song-artist {
+        font-size: .625rem;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-action svg,
+    :root[data-theme="md3"] .song-row:not(.song-row--grid) .song-menu-trigger svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .song-select {
+        left: 8px;
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .song-select .box {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .player-bar {
+        padding: 0 8px;
+        gap: 6px;
+    }
+
+    :root[data-theme="md3"] .player-cover {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .player-title {
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .player-artist {
+        font-size: .5625rem;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .player-controls .ena-btn--icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .player-controls .player-play svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top {
+        padding: 4px 8px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__top .ena-btn--icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__inner {
+        height: calc(100% - 40px - 64px);
+        margin-top: 40px;
+        padding: 0 8px 4px;
+        gap: 4px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__left {
+        gap: 8px;
+    }
+
+    :root[data-theme="md3"] .playback-cover {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .playback-title {
+        font-size: .8125rem;
+    }
+
+    :root[data-theme="md3"] .playback-artist {
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .playback-album {
+        display: none;
+    }
+
+    :root[data-theme="md3"] .playback-tabs {
+        margin-bottom: 4px;
+    }
+
+    :root[data-theme="md3"] .playback-tabs .search-tab {
+        padding: 4px 8px;
+        font-size: .6875rem;
+    }
+
+    :root[data-theme="md3"] .playback-lyric {
+        padding-bottom: 0;
+    }
+
+    :root[data-theme="md3"] .playback-lyric-tools {
+        display: none;
+    }
+
+    :root[data-theme="md3"] .playback-lyric__lines {
+        padding: 0 4px;
+        gap: 2px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-bottom {
+        height: 64px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-progress-row {
+        height: 20px;
+        padding: 0 8px;
+        gap: 6px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-time {
+        font-size: .625rem;
+        min-width: 30px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-controls {
+        gap: 4px;
+        padding: 0 4px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--small svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--medium svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large {
+        width: 48px;
+        height: 48px;
+    }
+
+    :root[data-theme="md3"] .playback-mobile-btn--large svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    :root[data-theme="md3"] .ena-modal {
+        padding: 10px;
+    }
+
+    :root[data-theme="md3"] .ena-modal__panel {
+        max-height: 90vh;
+    }
+
+    :root[data-theme="md3"] .ena-modal__header {
+        padding: 12px 14px 6px;
+    }
+
+    :root[data-theme="md3"] .ena-modal__body {
+        padding: 6px 14px 12px;
+        font-size: .75rem;
+    }
+
+    :root[data-theme="md3"] .ena-modal__footer {
+        padding: 6px 14px 12px;
+    }
+}
+
+@media (min-width: 901px) {
+    :root[data-theme="md3"] .side-nav a {
+        min-height: 48px;
+        padding: 12px 16px;
+        font-size: .875rem;
+    }
+
+    :root[data-theme="md3"] .side-nav a > .side-nav-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__inner {
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 40px;
+        max-width: 1200px;
+    }
+
+    :root[data-theme="md3"] .playback-overlay__left {
+        left: 48px;
+    }
+
+    :root[data-theme="md3"] .playback-cover {
+        max-width: 300px;
+    }
+
+    :root[data-theme="md3"] .playback-title {
+        font-size: 1.5rem;
+    }
+
+    :root[data-theme="md3"] .playback-album {
+        font-size: 1rem;
+    }
+
+    :root[data-theme="md3"] .playback-artist {
+        font-size: .875rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-theme="md3"] .content-area.md3-view-enter > *,
+    :root[data-theme="md3"].md3-theme-enter .layout,
+    :root[data-theme="md3"] .theme-card.is-active,
+    :root[data-theme="md3"] .theme-card.is-active .theme-card__badge,
+    :root[data-theme="md3"] .side-nav a.is-active::before,
+    .md3-ripple {
+        animation: none !important;
+    }
+
+    :root[data-theme="md3"] .ena-modal__panel,
+    :root[data-theme="md3"] .playback-overlay__inner,
+    :root[data-theme="md3"] .playback-overlay__top,
+    :root[data-theme="md3"] .playback-cover {
+        transition-duration: .01ms !important;
+    }
+}

@@ -7835,11 +7835,20 @@ body.playback-open .sidebar {
 }
 
 html {
+    --page-zoom: 0.9;
+    zoom: 0.9;
     height: calc(100vh / var(--page-zoom, 1));
+}
+
+html[data-theme="md3"] {
+    --page-zoom: 1;
+    zoom: 1;
 }
 
 @media (max-width: 900px) {
     html {
+        --page-zoom: 1;
+        zoom: 1;
         height: calc(100dvh / var(--page-zoom, 1));
     }
 }
