@@ -74,11 +74,13 @@ https://mscdownload.pages.dev/
 ├── styles.css                    # 全量样式
 ├── tokens.css                    # 基底变量（布局尺寸、字体、缓动、圆角、兜底配色）
 ├── wrangler.toml                 # Cloudflare Pages 项目配置
+├── wrangler.worker.toml          # Cloudflare Workers 静态资源配置（新控制台默认流程）
+├── worker.js                     # Cloudflare Workers 入口（/proxy + 静态资源）
 ├── edgeone.json                  # EdgeOne Makers 项目配置（纯静态，无构建）
 ├── _routes.json                  # Cloudflare Pages Functions 路由（仅 /proxy）
-├── .assetsignore                 # Cloudflare Pages 部署时排除 docs/、edge-functions/
+├── .assetsignore                 # Cloudflare 部署时排除非静态文件
 ├── functions/
-│   ├── _proxy-core.js            # 代理核心逻辑（CF / EdgeOne 共用）
+│   ├── _proxy-core.js            # 代理核心逻辑（CF Pages / CF Workers / EdgeOne 共用）
 │   └── proxy.js                  # Cloudflare Pages Function 入口
 ├── edge-functions/
 │   └── proxy.js                  # EdgeOne Edge Function 入口
@@ -194,14 +196,42 @@ export const config = {
 
 ## 部署
 
-项目为纯静态站点（无构建步骤），同一份代码可同时部署到 Cloudflare Pages 和 EdgeOne Makers，两个平台的配置文件互不干扰。
+项目为纯静态站点（无构建步骤），同一份代码可同时部署到 Cloudflare（Workers 静态资源或 Pages）和 EdgeOne Makers，各平台配置文件互不干扰。
+
+### Cloudflare Workers（新控制台默认）
+
+Cloudflare 新控制台的「Create application / 连接 Git 仓库」默认创建的是 **Worker**（Workers Builds），部署命令默认是 `npx wrangler deploy`。本仓库已提供 `worker.js` + `wrangler.worker.toml`（静态资源 + `/proxy` Worker 入口）：
+
+1. Cloudflare Dashboard → Workers & Pages → Create application → 连接 Git 仓库，选择本仓库与 `main` 分支。
+2. Build command：留空；Deploy command 改为：
+   ```bash
+   npx wrangler deploy --config wrangler.worker.toml
+   ```
+3. 确认 `wrangler.worker.toml` 里的 `name` 与 Cloudflare 上的 Worker 项目名一致（默认 `mscdownload`；如果项目名是 `mscd-mu` 等，改成对应名字）。
+4. 推送 `main` 自动部署。
+
+CLI：
+
+```bash
+npx wrangler login
+npx wrangler dev --config wrangler.worker.toml      # 本地预览（含 /proxy）
+npx wrangler deploy --config wrangler.worker.toml   # 部署
+```
+
+- 非交互 / CI：设置 `CLOUDFLARE_API_TOKEN`（以及 `CLOUDFLARE_ACCOUNT_ID`）。
+- 环境变量：Worker → Settings → Variables and Secrets，或 `wrangler.worker.toml` 的 `[vars]`。
+- `worker.js` 处理 `/proxy`（复用 `functions/_proxy-core.js`），其余请求交给静态资源；`.assetsignore` 排除 `functions/`、`worker.js`、`wrangler*.toml`、`README.md` 等非静态文件。
+
+> 如果构建日志出现 `Executing user deploy command: npx wrangler deploy`，随后报 `Missing entry-point to Worker script or to assets directory` 或 `It seems that you have run wrangler deploy on a Pages project`，说明项目是 Worker（Workers Builds）但部署命令用了 Pages 配置。把 Deploy command 改成 `npx wrangler deploy --config wrangler.worker.toml` 即可；如果项目名不是 `mscdownload`，同时把 `wrangler.worker.toml` 的 `name` 改成你的项目名（或在命令里加 `--name <项目名>`）。
+
+> 如果 Cloudflare 上创建的是 **Pages** 项目（不是 Worker），请用下面的 Pages 配置；不要用 `npx wrangler deploy`。
 
 ### Cloudflare Pages
 
-**方式 A：Git 集成（推荐）**
+**方式 A：Git 集成**
 
 1. Fork 本仓库。
-2. Cloudflare Dashboard → Pages → Create project → 连接 Git 仓库。
+2. Cloudflare Dashboard → Workers & Pages → Create → **Pages** → Connect to Git（注意选 Pages，不是 Create application 的 Worker 流程）。
 3. 构建配置：
    - **Build command**：留空
    - **Build output directory**：`/`
@@ -219,7 +249,7 @@ npx wrangler pages deploy . --project-name=mscdownload --branch=main      # 部�
 
 - 非交互 / CI：设置 `CLOUDFLARE_API_TOKEN`（以及 `CLOUDFLARE_ACCOUNT_ID`）。
 - 环境变量：Dashboard → Pages → 项目 → Settings → Environment variables；或用 `npx wrangler pages secret put <KEY> --project-name=mscdownload`（密钥）；普通变量也可写在 `wrangler.toml` 的 `[vars]`。
-- `wrangler.toml` 为 Cloudflare Pages 项目配置（`name = "mscdownload"`、`pages_build_output_dir = ""`）；`functions/proxy.js` 会被自动识别为 Pages Function（`/proxy`），`_routes.json` 把函数调用限制在 `/proxy` 路由，静态资源不消耗函数额度；`.assetsignore` 会在部署时排除 `docs/` 与 `edge-functions/`。
+- `wrangler.toml` 为 Cloudflare Pages 项目配置（`name = "mscdownload"`、`pages_build_output_dir = "."`）；`functions/proxy.js` 会被自动识别为 Pages Function（`/proxy`），`_routes.json` 把函数调用限制在 `/proxy` 路由，静态资源不消耗函数额度；`.assetsignore` 会在部署时排除 `docs/`、`edge-functions/`、`functions/`、`worker.js`、`wrangler*.toml` 等非静态文件。
 - 升级前建议先在本地 `npx wrangler pages dev . --port 8080` 测一遍。
 
 ### EdgeOne Makers
@@ -252,7 +282,7 @@ npx edgeone makers env ls -e production               # 查看环境变量
 
 **使用自建反代 CDN（如 AxisNow）**：`config.js` 的 `proxyAllowedHosts` 已预置 AxisNow 的 `alidns-3.com`、`alidns-2.com` 及其子域名；如果音频 / 封面 / 接口地址换成了其他反代域名，把该域名加进 `proxyAllowedHosts`（如 `'cdn.example.com'` 或 `'.example.com'` 匹配子域名），或设置环境变量 `PROXY_ALLOWED_HOSTS`；`config.backends.*.base` 与 `config.wiki.*` 里的域名会自动加入白名单。如果站点本身挂在反代 CDN 后面，现代浏览器的 `Sec-Fetch-Site: same-origin` 会直接放行，无需额外配置；极老浏览器可把公开域名加到 `config.proxyAllowedOrigins`。
 
-两个平台都可通过项目环境变量调整（Cloudflare Pages：项目设置 → 环境变量，或 `npx wrangler pages secret put <KEY> --project-name=mscdownload`；EdgeOne Makers：项目设置 → 环境变量，或 `npx edgeone makers env set <KEY> <VALUE> -e production`）。这些是服务端代理函数的环境变量，全部可选；不设置也能正常部署和运行（代理默认关闭，用户在设置里开启后才走 `/proxy`）。后端地址仍在 `config.js` 的 `backends` / `wiki` 中配置，不是环境变量。
+Cloudflare（Workers/Pages）和 EdgeOne Makers 都可通过项目环境变量调整（Cloudflare：Worker/Pages 项目设置 → 环境变量，或 `npx wrangler pages secret put <KEY> --project-name=mscdownload`；EdgeOne Makers：项目设置 → 环境变量，或 `npx edgeone makers env set <KEY> <VALUE> -e production`）。这些是服务端代理函数的环境变量，全部可选；不设置也能正常部署和运行（代理默认关闭，用户在设置里开启后才走 `/proxy`）。后端地址仍在 `config.js` 的 `backends` / `wiki` 中配置，不是环境变量。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -268,7 +298,7 @@ CLI 认证（仅命令行部署 / CI 需要，不是站点运行环境变量）�
 
 | 平台 | 变量 | 说明 |
 | --- | --- | --- |
-| Cloudflare Pages | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 非交互部署；也可用 `npx wrangler login` 浏览器登录 |
+| Cloudflare（Workers/Pages） | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` | 非交互部署；也可用 `npx wrangler login` 浏览器登录 |
 | EdgeOne Makers | `MAKERS_API_TOKEN` | 非交互部署；也可用 `npx edgeone login` 浏览器登录，或 `-t <token>` |
 
 **CDN 依赖**：
@@ -300,8 +330,9 @@ python -m http.server 8080
 或使用平台 CLI：
 
 ```bash
-npx wrangler pages dev . --port 8080   # Cloudflare Pages
-npx edgeone makers dev                 # EdgeOne Makers，默认 8088 端口（需先登录）
+npx wrangler dev --config wrangler.worker.toml   # Cloudflare Workers（含 /proxy）
+npx wrangler pages dev . --port 8080             # Cloudflare Pages
+npx edgeone makers dev                           # EdgeOne Makers，默认 8088 端口（需先登录）
 ```
 
 打开 `http://localhost:8080`（EdgeOne CLI 为 `http://localhost:8088`）。

@@ -1,0 +1,12 @@
+# Cloudflare Workers（Workers Builds / 新控制台 Create application 默认流程）
+# 部署命令：npx wrangler deploy --config wrangler.worker.toml
+# 本地开发：npx wrangler dev --config wrangler.worker.toml
+# 注意：name 需要与 Cloudflare 上的 Worker 项目名一致
+name = "mscdownload"
+main = "worker.js"
+compatibility_date = "2024-07-17"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/proxy", "/proxy/*"]

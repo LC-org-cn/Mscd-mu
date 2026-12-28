@@ -1,2 +1,14 @@
 docs/
 edge-functions/
+functions/
+worker.js
+wrangler.toml
+wrangler.worker.toml
+_routes.json
+edgeone.json
+README.md
+LICENSE
+.gitignore
+AGENTS.md
+.cache/
+.edgeone/
