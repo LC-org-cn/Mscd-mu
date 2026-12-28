@@ -74,6 +74,7 @@ https://mscdownload.pages.dev/
 ├── styles.css                    # 全量样式
 ├── tokens.css                    # 基底变量（布局尺寸、字体、缓动、圆角、兜底配色）
 ├── wrangler.toml                 # Cloudflare Workers 配置（静态资源 + /proxy）
+├── wrangler.worker.toml          # 兼容旧 --config 部署命令（新部署用 npx wrangler deploy）
 ├── worker.js                     # Cloudflare Workers 入口（/proxy + 静态资源）
 ├── edgeone.json                  # EdgeOne Makers 项目配置（纯静态，无构建）
 ├── _routes.json                  # Cloudflare Pages Functions 路由（仅 /proxy）
@@ -215,7 +216,8 @@ npx wrangler deploy   # 部署
 
 - 非交互 / CI：设置 `CLOUDFLARE_API_TOKEN`（以及 `CLOUDFLARE_ACCOUNT_ID`）。
 - 环境变量：Worker → Settings → Variables and Secrets，或 `wrangler.toml` 的 `[vars]`。
-- `worker.js` 处理 `/proxy`（复用 `functions/_proxy-core.js`），其余请求交给静态资源；`.assetsignore` 排除 `functions/`、`worker.js`、`wrangler.toml`、`README.md` 等非静态文件。
+- `worker.js` 处理 `/proxy`（复用 `functions/_proxy-core.js`），其余请求交给静态资源；`.assetsignore` 排除 `functions/`、`worker.js`、`wrangler*.toml`、`README.md` 等非静态文件。
+- 如果 Cloudflare 项目的 Deploy command 仍是旧命令（带 `--config wrangler.worker.toml`），仓库保留了 `wrangler.worker.toml` 兼容文件，构建仍可通过；建议把 Deploy command 改回默认的 `npx wrangler deploy`，之后可删除该兼容文件。
 - 如果 Cloudflare 上创建的是 **Pages** 项目（不是 Worker），请用下面的 Pages 配置；不要用 `npx wrangler deploy`。
 
 ### Cloudflare Pages（可选）
