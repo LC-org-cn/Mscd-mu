@@ -205,24 +205,23 @@ Cloudflare 新控制台的「Create application / 连接 Git 仓库」默认创�
 1. Cloudflare Dashboard → Workers & Pages → Create application → 连接 Git 仓库，选择本仓库与 `main` 分支。
 2. Build command：留空；Deploy command 改为：
    ```bash
-   npx wrangler deploy --config wrangler.worker.toml
+   npx wrangler deploy --config wrangler.worker.toml --name "${WRANGLER_CI_OVERRIDE_NAME:-mscdownload}"
    ```
-3. 确认 `wrangler.worker.toml` 里的 `name` 与 Cloudflare 上的 Worker 项目名一致（默认 `mscdownload`；如果项目名是 `mscd-mu` 等，改成对应名字）。
-4. 推送 `main` 自动部署。
+3. 推送 `main` 自动部署。Workers Builds 会自动注入 `WRANGLER_CI_OVERRIDE_NAME`（当前项目名），命令会自动使用它；本地运行回退到 `mscdownload`，不需要手动改项目名。
 
 CLI：
 
 ```bash
 npx wrangler login
 npx wrangler dev --config wrangler.worker.toml      # 本地预览（含 /proxy）
-npx wrangler deploy --config wrangler.worker.toml   # 部署
+npx wrangler deploy --config wrangler.worker.toml --name "${WRANGLER_CI_OVERRIDE_NAME:-mscdownload}"  # 部署
 ```
 
 - 非交互 / CI：设置 `CLOUDFLARE_API_TOKEN`（以及 `CLOUDFLARE_ACCOUNT_ID`）。
 - 环境变量：Worker → Settings → Variables and Secrets，或 `wrangler.worker.toml` 的 `[vars]`。
 - `worker.js` 处理 `/proxy`（复用 `functions/_proxy-core.js`），其余请求交给静态资源；`.assetsignore` 排除 `functions/`、`worker.js`、`wrangler*.toml`、`README.md` 等非静态文件。
 
-> 如果构建日志出现 `Executing user deploy command: npx wrangler deploy`，随后报 `Missing entry-point to Worker script or to assets directory` 或 `It seems that you have run wrangler deploy on a Pages project`，说明项目是 Worker（Workers Builds）但部署命令用了 Pages 配置。把 Deploy command 改成 `npx wrangler deploy --config wrangler.worker.toml` 即可；如果项目名不是 `mscdownload`，同时把 `wrangler.worker.toml` 的 `name` 改成你的项目名（或在命令里加 `--name <项目名>`）。
+> 如果构建日志出现 `Executing user deploy command: npx wrangler deploy`，随后报 `Missing entry-point to Worker script or to assets directory` 或 `It seems that you have run wrangler deploy on a Pages project`，说明项目是 Worker（Workers Builds）但部署命令用了 Pages 配置。把 Deploy command 改成上面的 `npx wrangler deploy --config wrangler.worker.toml --name "${WRANGLER_CI_OVERRIDE_NAME:-mscdownload}"` 即可，项目名会自动适配。
 
 > 如果 Cloudflare 上创建的是 **Pages** 项目（不是 Worker），请用下面的 Pages 配置；不要用 `npx wrangler deploy`。
 

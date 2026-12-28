@@ -1,8 +1,7 @@
 # Cloudflare Workers（Workers Builds / 新控制台 Create application 默认流程）
-# 部署命令：npx wrangler deploy --config wrangler.worker.toml
+# 部署命令（Workers Builds 会自动注入 WRANGLER_CI_OVERRIDE_NAME，无需手改项目名）：
+#   npx wrangler deploy --config wrangler.worker.toml --name "${WRANGLER_CI_OVERRIDE_NAME:-mscdownload}"
 # 本地开发：npx wrangler dev --config wrangler.worker.toml
-# 注意：name 需要与 Cloudflare 上的 Worker 项目名一致
-name = "mscdownload"
 main = "worker.js"
 compatibility_date = "2024-07-17"
 
