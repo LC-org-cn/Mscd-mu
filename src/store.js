@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { resolveMode } from './theme.js';
 
 const STORAGE_KEY = 'meting-app-state';
+const STORAGE_VERSION = 2;
 
 function createInitialState() {
     return {
@@ -128,7 +129,7 @@ function createInitialState() {
             withLyric: false,
             playProxy: false,
             downloadProxy: false,
-            apiProxy: false,
+            apiProxy: !!config.proxy,
             downloadMode: 'blob',
             downloadDirName: '',
             downloadThreads: 8,
@@ -221,6 +222,10 @@ function loadPersisted(state) {
             if (s.themeColor !== undefined) s.themeColor = migrateThemeColor(s.themeColor);
             delete s.perPage;
             delete s.songListMode;
+            // v2：接口请求默认走同源代理，避免后端 CORS 白名单不匹配导致请求失败
+            if ((saved.version || 1) < STORAGE_VERSION) {
+                s.apiProxy = !!config.proxy;
+            }
             Object.assign(state.settings, s);
         }
 
@@ -634,6 +639,7 @@ class Store {
     persist() {
         try {
             const payload = {
+                version: STORAGE_VERSION,
                 downloads: this.state.downloads,
                 settings: this.state.settings,
                 account: this.state.account.connected ? {

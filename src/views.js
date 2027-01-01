@@ -4921,6 +4921,10 @@ export function SettingsView(ctx) {
             playProxyCb.node,
             downloadProxyCb.node
         ));
+        proxyGroup.appendChild(el('div', {
+            class: 'setting-hint',
+            text: '接口请求默认走同源代理，避免后端跨域白名单不匹配；仅在确认当前域名已被后端允许时可关闭',
+        }));
         root.appendChild(proxyGroup);
 
         const modeGroup = el('div', { class: 'setting-group' });

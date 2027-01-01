@@ -1,20 +1,7 @@
 import { config } from '../config.js';
 import { store } from './store.js';
 import { recordDownload } from './history.js';
-
-function applyApiProxy(url) {
-    if (!url) return url;
-    if (url.startsWith(config.proxy)) return url;
-    let settings;
-    try {
-        settings = store.get().settings;
-    } catch {
-        return url;
-    }
-    if (!settings || !settings.apiProxy) return url;
-    if (!config.proxy) return url;
-    return config.proxy + encodeURIComponent(url);
-}
+import { applyApiProxy } from './api-proxy.js';
 
 const FS_DB_NAME = 'mscd-fs';
 const FS_STORE_NAME = 'handles';

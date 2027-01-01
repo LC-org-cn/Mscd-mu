@@ -1,19 +1,6 @@
 import { config } from '../config.js';
 import { store } from './store.js';
-
-function applyApiProxy(url) {
-    if (!url) return url;
-    if (url.startsWith(config.proxy)) return url;
-    let settings;
-    try {
-        settings = store.get().settings;
-    } catch {
-        return url;
-    }
-    if (!settings || !settings.apiProxy) return url;
-    if (!config.proxy) return url;
-    return config.proxy + encodeURIComponent(url);
-}
+import { applyApiProxy, shouldUseApiProxy } from './api-proxy.js';
 
 const DB_NAME = 'mscd-wiki';
 const DB_VERSION = 2;
@@ -229,7 +216,7 @@ export class WikiFetcher {
             worker.addEventListener('message', handler);
             let proxyPrefix = '';
             try {
-                if (store.get().settings.apiProxy) proxyPrefix = config.proxy || '';
+                if (shouldUseApiProxy()) proxyPrefix = config.proxy || '';
             } catch {}
             worker.postMessage({ type: 'batch', ids, token, apiBase: this.apiBase, proxyPrefix });
         });

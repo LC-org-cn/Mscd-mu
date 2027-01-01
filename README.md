@@ -60,7 +60,7 @@ https://mscdownload.pages.dev/
 
 - **Store**：单例 + 订阅模式，`store.subscribe` 增量渲染。除常规状态外，维护三套曲目集合：`visibleTracks`（当前渲染）、`allTracks`（全选）、`filteredTracks`（筛选结果），多选 / 条件选择依赖这三套集合。
 - **Router**：基于 `location.hash`，同步 `playbackOpen` / `search.detail` / `view` 到 URL，支持前进后退与分享链接。路由形态：`#/song/:id`、`#/song/:id?mode=mv`、`#/mv/:mvid`、`#/artist|album|playlist/:id`、`#/search?q=&type=&page=`、`#/queue|downloads|status|settings|myfavorites`。
-- **Proxy（可选，防滥用）**：`worker.js`（Cloudflare Workers 入口）、`functions/proxy.js`（Cloudflare Pages Function）与 `edge-functions/proxy.js`（EdgeOne Edge Function）共用 `functions/_proxy-core.js`。仅允许代理白名单主机（默认：`config.js` 中配置的后端 / Wiki 域名 + `.music.126.net`，可在 `config.proxyAllowedHosts` 或环境变量 `PROXY_ALLOWED_HOSTS` 追加自建反代 CDN 等域名）；拒绝内网 / 本地地址、非 443 端口、带凭据 URL 与 3xx 重定向；仅允许 GET / HEAD / OPTIONS；仅放行 JSON / 文本 / 音频 / 图片 / 视频等响应类型并限制单响应大小；CORS 仅允许同源（`config.proxyAllowedOrigins` / `PROXY_ALLOWED_ORIGINS` 可追加）；按 IP 与全局限流。默认关闭，用户在设置里开启 `apiProxy` / `playProxy` / `downloadProxy` 后才生效。
+- **Proxy（可选，防滥用）**：`worker.js`（Cloudflare Workers 入口）、`functions/proxy.js`（Cloudflare Pages Function）与 `edge-functions/proxy.js`（EdgeOne Edge Function）共用 `functions/_proxy-core.js`。仅允许代理白名单主机（默认：`config.js` 中配置的后端 / Wiki 域名 + `.music.126.net`，可在 `config.proxyAllowedHosts` 或环境变量 `PROXY_ALLOWED_HOSTS` 追加自建反代 CDN 等域名）；拒绝内网 / 本地地址、非 443 端口、带凭据 URL 与 3xx 重定向；仅允许 GET / HEAD / OPTIONS；仅放行 JSON / 文本 / 音频 / 图片 / 视频等响应类型并限制单响应大小；CORS 仅允许同源（`config.proxyAllowedOrigins` / `PROXY_ALLOWED_ORIGINS` 可追加）；按 IP 与全局限流。接口请求默认走同源代理（`apiProxy` 默认开启），播放 / 下载代理默认关闭，可在设置里开启；`config.proxy` 为空时全部直连。
 - **Wiki Worker**：`src/wiki-worker.js` 为独立 module Worker，按批次并发抓取百科（并发 4、批次 16），结果写入 IndexedDB（`mscd-wiki`）。
 - **Downloader**：`src/downloader.js` 使用 File System Access API 的目录句柄持久化在 IndexedDB（`mscd-fs`），支持 blob / stream / batch-zip 三种模式。
 
@@ -93,6 +93,7 @@ https://mscdownload.pages.dev/
 │       └── theme.js              # 种子色动态生成 MD3 明暗色调板
 └── src/
     ├── api.js                    # Netease / Meting 双适配器
+    ├── api-proxy.js              # 接口请求同源代理判断
     ├── audio-effects.js          # Web Audio 音效链
     ├── components.js             # SongRow / CollectionCard / ArtistCard / Modal / Toast / Dropdown / AccountButton / 分享图
     ├── dom.js                    # el() 元素构造器与工具函数
@@ -272,11 +273,11 @@ npx edgeone makers deploy
 
 ### 代理配置（可选）
 
-代理默认关闭，用户在设置里开启「接口请求使用代理 / 播放使用代理 / 下载使用代理」后才会走同源 `/proxy?url=`。代理已做防滥用限制：只代理白名单主机，不会成为任意网站的开放代理。
+接口请求默认走同源 `/proxy?url=`（避免后端 CORS 白名单不匹配导致请求失败），可在设置里关闭「接口请求使用代理」；「播放使用代理 / 下载使用代理」默认关闭，可按需开启。`config.proxy` 为空时全部直连。代理已做防滥用限制：只代理白名单主机，不会成为任意网站的开放代理。
 
 **使用自建反代 CDN（如 AxisNow）**：`config.js` 的 `proxyAllowedHosts` 已预置 AxisNow 的 `alidns-3.com`、`alidns-2.com` 及其子域名；如果音频 / 封面 / 接口地址换成了其他反代域名，把该域名加进 `proxyAllowedHosts`（如 `'cdn.example.com'` 或 `'.example.com'` 匹配子域名），或设置环境变量 `PROXY_ALLOWED_HOSTS`；`config.backends.*.base` 与 `config.wiki.*` 里的域名会自动加入白名单。如果站点本身挂在反代 CDN 后面，现代浏览器的 `Sec-Fetch-Site: same-origin` 会直接放行，无需额外配置；极老浏览器可把公开域名加到 `config.proxyAllowedOrigins`。
 
-Cloudflare（Workers/Pages）和 EdgeOne Makers 都可通过项目环境变量调整（Cloudflare：Worker/Pages 项目设置 → 环境变量；EdgeOne Makers：项目设置 → 环境变量，或 `npx edgeone makers env set <KEY> <VALUE>`）。这些是服务端代理函数的环境变量，全部可选；不设置也能正常部署和运行（代理默认关闭，用户在设置里开启后才走 `/proxy`）。后端地址仍在 `config.js` 的 `backends` / `wiki` 中配置，不是环境变量。
+Cloudflare（Workers/Pages）和 EdgeOne Makers 都可通过项目环境变量调整（Cloudflare：Worker/Pages 项目设置 → 环境变量；EdgeOne Makers：项目设置 → 环境变量，或 `npx edgeone makers env set <KEY> <VALUE>`）。这些是服务端代理函数的环境变量，全部可选；不设置也能正常部署和运行（接口请求默认走 `/proxy`，播放 / 下载代理默认关闭；`config.proxy` 为空时全部直连）。后端地址仍在 `config.js` 的 `backends` / `wiki` 中配置，不是环境变量。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |

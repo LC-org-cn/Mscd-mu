@@ -1,19 +1,5 @@
 import { config } from '../config.js';
-import { store } from './store.js';
-
-function applyApiProxy(url) {
-    if (!url) return url;
-    if (url.startsWith(config.proxy)) return url;
-    let settings;
-    try {
-        settings = store.get().settings;
-    } catch {
-        return url;
-    }
-    if (!settings || !settings.apiProxy) return url;
-    if (!config.proxy) return url;
-    return config.proxy + encodeURIComponent(url);
-}
+import { applyApiProxy } from './api-proxy.js';
 
 function withTimeout(promise, ms) {
     return Promise.race([
