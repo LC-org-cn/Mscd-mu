@@ -4746,14 +4746,38 @@ export function SettingsView(ctx) {
                     title: meta.name,
                     dataset: { themeId: meta.id },
                 });
-                card.appendChild(el('div', { class: 'theme-card__preview', 'aria-hidden': 'true' }));
-                if (meta.id === current) {
-                    card.appendChild(el('span', { class: 'theme-card__badge', text: '当前' }));
-                }
-                card.appendChild(el('div', { class: 'theme-card__meta' },
+                card.appendChild(el('div', { class: 'theme-card__preview', 'aria-hidden': 'true' },
+                    el('span', { class: 'theme-preview__rail' },
+                        el('span', { class: 'theme-preview__brand' }),
+                        el('span', { class: 'theme-preview__nav is-active' }),
+                        el('span', { class: 'theme-preview__nav' }),
+                        el('span', { class: 'theme-preview__nav' })
+                    ),
+                    el('span', { class: 'theme-preview__stage' },
+                        el('span', { class: 'theme-preview__top' },
+                            el('span', { class: 'theme-preview__search' }, el('span', { class: 'theme-preview__search-line' })),
+                            el('span', { class: 'theme-preview__avatar' })
+                        ),
+                        el('span', { class: 'theme-preview__hero' },
+                            el('span', { class: 'theme-preview__cover' }),
+                            el('span', { class: 'theme-preview__info' },
+                                el('span', { class: 'theme-preview__eyebrow' }),
+                                el('span', { class: 'theme-preview__title' }),
+                                el('span', { class: 'theme-preview__subtitle' }),
+                                el('span', { class: 'theme-preview__player' },
+                                    el('span', { class: 'theme-preview__play' }),
+                                    el('span', { class: 'theme-preview__wave' }, el('i'), el('i'), el('i'), el('i'), el('i'))
+                                )
+                            )
+                        )
+                    )
+                ));
+                const metaEl = el('div', { class: 'theme-card__meta' },
                     el('div', { class: 'theme-card__name', text: meta.name }),
                     el('div', { class: 'theme-card__author', text: meta.author || '' })
-                ));
+                );
+                if (meta.id === current) metaEl.appendChild(el('span', { class: 'theme-card__badge', text: '当前' }));
+                card.appendChild(metaEl);
                 card.addEventListener('click', async () => {
                     await tm.switchTheme(meta.id);
                 });

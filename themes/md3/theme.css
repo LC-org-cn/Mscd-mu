@@ -5048,17 +5048,16 @@
     }
 }
 
-/* MD3 卡片用真实预览节点，与另外两套主题保持同一结构和高度。 */
+/* 主题卡统一使用真实预览节点；MD3 的配色在 styles.css 中跟随种子色变量。 */
 :root[data-theme="md3"] .theme-card::before {
     display: none;
 }
 
-:root[data-theme="md3"] .theme-card[data-theme-id="md3"] .theme-card__preview {
-    background:
-        radial-gradient(ellipse 24px 7px at 32px 34%, var(--md-sys-color-primary, #6750A4) 0 99%, transparent 100%),
-        radial-gradient(ellipse 18px 7px at 74px 66%, var(--md-sys-color-secondary-container, #E8DEF8) 0 99%, transparent 100%),
-        radial-gradient(circle 10px at calc(100% - 28px) 50%, var(--md-sys-color-tertiary, #7D5260) 0 99%, transparent 100%),
-        var(--md-sys-color-surface-container-low, #F7F2FA);
+/* 当前徽标放在文字区右下角，不遮挡预览里的搜索栏与头像。 */
+:root[data-theme="md3"] .theme-card__badge {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
 }
 
 /* 收藏卡和领奖台卡片内有按视口定位的浮层菜单；卡片本身不能用 transform 创建新的包含块，

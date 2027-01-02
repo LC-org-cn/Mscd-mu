@@ -701,3 +701,50 @@
         --mobile-nav-height: 46px;
     }
 }
+
+
+/* 主题选择卡：圆角表面配合迷你预览，选中时不再用整块 --fill 胶囊覆盖内容。 */
+:root[data-theme="mono-round"] .theme-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-faint);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    border-radius: var(--theme-card-radius, 10px);
+    transition: transform 180ms var(--ease-emphasized), color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+:root[data-theme="mono-round"] .theme-card::before {
+    display: none !important;
+}
+
+:root[data-theme="mono-round"] .theme-card:hover {
+    background: var(--bg-surface-hover);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+
+:root[data-theme="mono-round"] .theme-card.is-active {
+    background: color-mix(in srgb, var(--fill) 8%, var(--bg-surface));
+    border: 1px solid var(--fill);
+    box-shadow: 0 0 0 1px var(--fill), 0 6px 18px rgba(0, 0, 0, .16);
+}
+
+:root[data-theme="mono-round"] .theme-card.is-active:hover {
+    background: color-mix(in srgb, var(--fill) 12%, var(--bg-surface-hover));
+}
+
+:root[data-theme="mono-round"] .theme-card .theme-card__name,
+:root[data-theme="mono-round"] .theme-card:hover .theme-card__name,
+:root[data-theme="mono-round"] .theme-card.is-active .theme-card__name,
+:root[data-theme="mono-round"] .theme-card.is-active:hover .theme-card__name {
+    color: var(--text-primary);
+}
+
+:root[data-theme="mono-round"] .theme-card .theme-card__author {
+    color: var(--text-tertiary);
+}
+
+:root[data-theme="mono-round"] .theme-card:hover .theme-card__author,
+:root[data-theme="mono-round"] .theme-card.is-active .theme-card__author,
+:root[data-theme="mono-round"] .theme-card.is-active:hover .theme-card__author {
+    color: var(--text-secondary);
+}
