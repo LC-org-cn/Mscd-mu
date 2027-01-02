@@ -32,7 +32,7 @@ import { initGlobalListGestures } from './src/list-gestures.js';
 import { MVPlayer } from './src/mv-player.js';
 import { AudioEffects, openAudioEffectsModal } from './src/audio-effects.js';
 import { ThemeManager } from './src/theme-manager.js';
-import { initMd3Motion } from './src/md3-motion.js';
+import { initUiMotion } from './src/ui-motion.js';
 import { TopListsView, createToplistsActions } from './src/toplists.js';
 import { initSearchSuggest, recordSearchHistory } from './src/search-suggest.js';
 
@@ -166,6 +166,7 @@ const searchActions = {
         const isAggregate = typeKey === '0';
         const contentEl = document.getElementById('content-area');
         const prevScrollTop = contentEl ? contentEl.scrollTop : 0;
+        const wasSearchView = store.get().view === 'search';
 
         const results = emptyResults();
         if (isAggregate) {
@@ -187,6 +188,9 @@ const searchActions = {
 
         if (store.get().view !== 'search') {
             store.update({ view: 'search' });
+        } else if (wasSearchView) {
+            // 搜索页原地更新，不会重新挂载；提交新关键词时主动重播进入反馈。
+            replayViewEnter();
         }
 
         if (isAggregate) {
@@ -2409,12 +2413,18 @@ function mountView(viewName) {
 
     if (instance) {
         contentEl.appendChild(instance.node);
-        contentEl.classList.remove('md3-view-enter');
-        void contentEl.offsetWidth;
-        contentEl.classList.add('md3-view-enter');
+        replayViewEnter();
         currentViewInstance = instance;
         syncPlayingRows();
     }
+}
+
+function replayViewEnter() {
+    const contentEl = document.getElementById('content-area');
+    if (!contentEl) return;
+    contentEl.classList.remove('ui-view-enter');
+    void contentEl.offsetWidth;
+    contentEl.classList.add('ui-view-enter');
 }
 
 function bindRouter() {
@@ -2805,6 +2815,6 @@ initSidebarResizer();
 })();
 
 themeManager.init();
-initMd3Motion();
+initUiMotion();
 
 window.__app = ctx;

@@ -104,7 +104,6 @@ https://mscdownload.pages.dev/
     ├── list-gestures.js          # 列表拖拽排序 / 框选 / 跨列表拖拽
     ├── lyric.js                  # LRC / YRC / 逐字 JSON 解析与合并
     ├── media-session.js          # Media Session API 封装
-    ├── md3-motion.js             # MD3 涟漪、页面切换与主题切换动效
     ├── mosaic-view.js            # 马赛克视图
     ├── mv-player.js              # MV 播放、画质切换、全屏、MV 下载调度
     ├── playback-view.js          # 全屏播放页（歌词、光晕、移动端控制）
@@ -116,6 +115,7 @@ https://mscdownload.pages.dev/
     ├── theme.js                  # 主题模式解析与配色变量生成
     ├── theme-manager.js          # 主题清单加载、切换、accent 派生、跨标签同步
     ├── tooltip.js                # 自定义 tooltip
+    ├── ui-motion.js              # 跨主题涟漪、页面切换与主题切换动效
     ├── views.js                  # Home / Search / Queue / Downloads / Status / Settings / Liked / MyFavorites
     ├── virtual-list.js           # 虚拟列表
     ├── wiki.js                   # 百科缓存（IndexedDB）、抓取调度与进度 UI

@@ -1767,7 +1767,7 @@
 :root[data-theme="md3"] .detail-header {
     border-radius: 0 0 24px 24px;
     margin: -24px calc(var(--content-pad-x) * -1) 24px;
-    padding: 32px;
+    padding: 32px 24px;
     background: var(--md-sys-color-surface-container);
 }
 
@@ -3194,7 +3194,7 @@
 }
 
 :root[data-theme="md3"] .playback-mobile-more-menu {
-    transform-origin: bottom center;
+    transform-origin: bottom right;
 }
 
 :root[data-theme="md3"] .player-info:hover .player-cover {
@@ -3240,6 +3240,8 @@
 :root[data-theme="md3"] .ena-btn--icon {
     width: 40px;
     height: 40px;
+    min-height: 0;
+    padding: 0;
 }
 
 :root[data-theme="md3"] .ena-btn--icon svg {
@@ -4846,4 +4848,225 @@
     :root[data-theme="md3"] .playback-cover {
         transition-duration: .01ms !important;
     }
+}
+
+/* ==================== 30. 响应式尺寸归一化 ==================== */
+/* 顶部栏以主内容区左边缘为基准；宽度随可用空间收缩，不再与标题或动作区重叠。 */
+@media (min-width: 901px) {
+    :root[data-theme="md3"] {
+        --topbar-pad: 20px;
+        --search-max-width: 560px;
+    }
+
+    :root[data-theme="md3"] body .top-bar {
+        grid-template-columns: calc(var(--sidebar-width) - var(--topbar-pad, 20px)) minmax(0, 1fr) auto;
+        column-gap: var(--content-pad-x, 24px);
+        row-gap: 10px;
+        padding: 0 var(--topbar-pad, 20px);
+    }
+
+    :root[data-theme="md3"] body .top-bar > .search-wrap {
+        width: min(100%, var(--search-max-width, 560px));
+        max-width: 100%;
+        height: 48px;
+        justify-self: start;
+        margin: 0;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-dropdown,
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-select {
+        width: 88px;
+        height: 48px;
+        padding: 0 24px 0 16px;
+        font-size: .8rem;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-dropdown__trigger {
+        height: 48px;
+        padding: 0 24px 0 16px;
+        font-size: .8rem;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-input {
+        height: 48px;
+        padding: 0 8px 0 36px;
+        font-size: .84rem;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-input-icon {
+        left: 14px;
+        width: 16px;
+        height: 16px;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap > .ena-btn {
+        height: 40px;
+        min-height: 40px;
+        margin: 4px 4px 4px 0;
+        padding: 0 20px;
+        font-size: .8rem;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions {
+        gap: 4px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
+        padding: 0;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .account-btn {
+        min-height: 40px;
+        padding: 6px 12px 6px 8px;
+        font-size: .78rem;
+    }
+}
+
+@media (max-width: 900px) {
+    :root[data-theme="md3"] {
+        --topbar-pad: 8px;
+        --top-bar-height: 60px;
+        --player-bar-height: 64px;
+        --mobile-nav-height: 60px;
+        --content-pad-x: 16px;
+    }
+
+    :root[data-theme="md3"] body .top-bar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: 6px;
+        row-gap: 0;
+        padding: 0 var(--topbar-pad, 8px);
+    }
+
+    :root[data-theme="md3"] .top-bar-left {
+        gap: 0;
+    }
+
+    :root[data-theme="md3"] .detail-header {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    /* 返回键沿用与更多键相同的 36px 点击区，搜索框不再因按钮变宽而横移。 */
+    :root[data-theme="md3"] .top-bar-left #back-btn {
+        flex: 0 0 36px;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    :root[data-theme="md3"] body .top-bar > .search-wrap {
+        width: 100%;
+        max-width: 100%;
+        height: 44px;
+        justify-self: stretch;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-input-icon {
+        display: none;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap .ena-input {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        padding: 0 4px 0 14px;
+        font-size: .84rem;
+    }
+
+    :root[data-theme="md3"] body .top-bar .search-wrap > .ena-btn {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        margin: 4px 4px 4px 0;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 0;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions {
+        gap: 2px;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+    }
+
+    :root[data-theme="md3"] .top-bar-actions .ena-btn--icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        gap: 0;
+    }
+
+    :root[data-theme="md3"] .account-btn span:not(.account-btn__avatar) {
+        display: none;
+    }
+
+    :root[data-theme="md3"] .account-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    :root[data-theme="md3"] .account-btn__avatar {
+        width: 28px;
+        height: 28px;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+    }
+
+    :root[data-theme="md3"] .mobile-more-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* MD3 卡片用真实预览节点，与另外两套主题保持同一结构和高度。 */
+:root[data-theme="md3"] .theme-card::before {
+    display: none;
+}
+
+:root[data-theme="md3"] .theme-card[data-theme-id="md3"] .theme-card__preview {
+    background:
+        radial-gradient(ellipse 24px 7px at 32px 34%, var(--md-sys-color-primary, #6750A4) 0 99%, transparent 100%),
+        radial-gradient(ellipse 18px 7px at 74px 66%, var(--md-sys-color-secondary-container, #E8DEF8) 0 99%, transparent 100%),
+        radial-gradient(circle 10px at calc(100% - 28px) 50%, var(--md-sys-color-tertiary, #7D5260) 0 99%, transparent 100%),
+        var(--md-sys-color-surface-container-low, #F7F2FA);
+}
+
+/* 收藏卡和领奖台卡片内有按视口定位的浮层菜单；卡片本身不能用 transform 创建新的包含块，
+   否则按住菜单项时菜单会随卡片缩小偏移。原有 :active 规则通过 :is() 带有更高特异性，
+   这里需要 !important 才能稳定覆盖。 */
+:root[data-theme="md3"] .toplist-podium__item:hover,
+:root[data-theme="md3"] .toplist-podium__item:active,
+:root[data-theme="md3"] .collection-card:hover,
+:root[data-theme="md3"] .collection-card:active {
+    transform: none !important;
 }

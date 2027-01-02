@@ -167,3 +167,12 @@
     --mv-hover-bg: rgba(255, 255, 255, 0.12);
     --mv-border: rgba(255, 255, 255, 0.3);
 }
+
+/* 窄屏尺寸由主题层声明，避免后加载的基础变量把移动端尺寸还原为桌面值。 */
+@media (max-width: 900px) {
+    :root {
+        --top-bar-height: 44px;
+        --player-bar-height: 52px;
+        --mobile-nav-height: 46px;
+    }
+}

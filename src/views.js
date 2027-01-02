@@ -4745,6 +4745,7 @@ export function SettingsView(ctx) {
                     title: meta.name,
                     dataset: { themeId: meta.id },
                 });
+                card.appendChild(el('div', { class: 'theme-card__preview', 'aria-hidden': 'true' }));
                 if (meta.id === current) {
                     card.appendChild(el('span', { class: 'theme-card__badge', text: '当前' }));
                 }
@@ -4753,8 +4754,7 @@ export function SettingsView(ctx) {
                     el('div', { class: 'theme-card__author', text: meta.author || '' })
                 ));
                 card.addEventListener('click', async () => {
-                    const ok = await tm.switchTheme(meta.id);
-                    if (ok) rebuild();
+                    await tm.switchTheme(meta.id);
                 });
                 grid.appendChild(card);
             }
@@ -4763,7 +4763,14 @@ export function SettingsView(ctx) {
         rebuild();
 
         if (tm) {
-            const unsub = tm.subscribe(() => rebuild());
+            const unsub = tm.subscribe(() => {
+                if (!root.isConnected) {
+                    unsub();
+                    if (themeGroupCleanup === unsub) themeGroupCleanup = null;
+                    return;
+                }
+                rebuild();
+            }, { immediate: false });
             if (themeGroupCleanup) { try { themeGroupCleanup(); } catch (e) {} }
             themeGroupCleanup = unsub;
         }

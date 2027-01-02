@@ -693,3 +693,11 @@
     --mv-hover-bg: rgba(255, 255, 255, 0.12);
     --mv-border: rgba(255, 255, 255, 0.3);
 }
+
+@media (max-width: 900px) {
+    :root[data-theme="mono-round"] {
+        --top-bar-height: 44px;
+        --player-bar-height: 52px;
+        --mobile-nav-height: 46px;
+    }
+}

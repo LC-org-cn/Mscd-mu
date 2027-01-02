@@ -106,16 +106,18 @@ body.queue-empty:not(.has-selection) .layout {
 /* ==================== 顶栏 ==================== */
 .top-bar {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: calc(var(--sidebar-width) - var(--topbar-pad, 16px)) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
-    padding: 0 16px;
+    column-gap: var(--content-pad-x, 28px);
+    row-gap: 10px;
+    padding: 0 var(--topbar-pad, 16px);
     background: var(--bg-top);
     overflow: hidden;
     --bg-input: var(--bg-top);
 }
 
 .top-bar-left {
+    grid-column: 1;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -137,11 +139,13 @@ body.queue-empty:not(.has-selection) .layout {
     display: flex;
     align-items: center;
     gap: var(--search-bar-gap, 0);
-    flex: 0 1 520px;
+    grid-column: 2;
+    flex: 0 0 auto;
     min-width: 0;
-    width: 520px;
+    width: min(560px, 100%);
     max-width: 100%;
-    justify-self: center;
+    justify-self: start;
+    margin: 0;
 }
 
 .search-wrap .ena-select {
@@ -209,6 +213,7 @@ body.queue-empty:not(.has-selection) .layout {
 }
 
 .top-bar-actions {
+    grid-column: 3;
     display: flex;
     align-items: center;
     gap: 0;
@@ -393,6 +398,12 @@ body.has-selection .player-bar,
 body.queue-empty:not(.has-selection) .player-bar {
     clip-path: inset(100% 0 0 0);
     pointer-events: none;
+}
+
+body.queue-empty:not(.has-selection) .player-bar {
+    padding-block: 0;
+    border-top: 0;
+    min-height: 0;
 }
 
 .player-info {
@@ -2981,7 +2992,8 @@ body.has-selection .multi-select-bar {
     font-weight: 600;
     letter-spacing: .5px;
     color: var(--text-primary);
-    white-space: nowrap;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .artist-section {
@@ -6539,8 +6551,9 @@ body.playback-open .sidebar {
 .playback-mobile-more-menu {
     position: absolute;
     bottom: calc(100% + 12px);
-    left: 50%;
-    transform: translateX(-50%);
+    left: auto;
+    right: 0;
+    transform: none;
     min-width: 168px;
     padding: 4px 0 0;
     background: var(--bg-float);
@@ -6905,9 +6918,9 @@ body.playback-open .sidebar {
     }
 
     .song-list:not(.song-list--album):not(.song-list--artist):not(.song-list--mv) {
-        margin-left: calc(-1 * var(--content-pad-x) - 14px);
-        margin-right: calc(-1 * var(--content-pad-x) - 14px);
-        width: calc(100% + 2 * var(--content-pad-x) + 28px);
+        margin-left: calc(-1 * var(--content-pad-x));
+        margin-right: calc(-1 * var(--content-pad-x));
+        width: calc(100% + 2 * var(--content-pad-x));
         box-sizing: border-box;
     }
 
@@ -11343,8 +11356,9 @@ body.mv-standalone-open {
 }
 
 .toplist-podium__menu {
-    right: 6px;
-    bottom: 6px;
+    position: static;
+    align-self: flex-end;
+    margin-top: -6px;
 }
 
 .toplist-podium__overlay {
@@ -11425,6 +11439,35 @@ body.mv-standalone-open {
     }
 }
 
+@media (max-width: 380px) {
+    .toplist-podium {
+        gap: 8px;
+    }
+
+    .toplist-podium__item {
+        flex: 1 1 0;
+        width: auto;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .toplist-podium__item--first {
+        flex-grow: 1.15;
+    }
+
+    .toplist-podium__cover {
+        width: min(76px, 100%);
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .toplist-podium__item--first .toplist-podium__cover {
+        width: min(96px, 100%);
+        height: auto;
+        aspect-ratio: 1;
+    }
+}
+
 .toplists-view .song-list--toplist-index .song-row:has(.song-select):not(.song-row--detail):not(.song-row--grid) {
     padding-left: 36px;
 }
@@ -11449,4 +11492,204 @@ body.mv-standalone-open {
 
 .toplists-view .search-tabs {
     margin-bottom: 16px;
+}
+
+/* ==================== 顶栏、主题卡与跨主题动效 ==================== */
+@media (max-width: 900px) {
+    /* 返回与更多共用左侧一个位置，进入子页时搜索框不再被推挤。 */
+    #back-btn:not(.hidden) ~ #mobile-more-btn {
+        display: none;
+    }
+
+    /* 搜索结果已在带内边距的搜索容器里，不再套用其它页面歌曲列表的整屏出血。 */
+    .search-view .song-list:not(.song-list--album):not(.song-list--artist):not(.song-list--mv) {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* 详情头延伸到内容区边缘，横向内边距与根内容对齐。 */
+    .detail-header {
+        margin-left: -14px;
+        margin-right: -14px;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+/* 三个主题共用同一张预览卡，切换主题时设置页不再跳高。 */
+.theme-card__preview {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    height: 72px;
+    border-radius: 0;
+    background: radial-gradient(ellipse 24px 7px at 32px 34%, #6750A4 0 99%, transparent 100%), radial-gradient(ellipse 18px 7px at 74px 66%, #E8DEF8 0 99%, transparent 100%), radial-gradient(circle 10px at calc(100% - 28px) 50%, #7D5260 0 99%, transparent 100%), #F7F2FA;
+}
+
+.theme-card[data-theme-id="mono"] .theme-card__preview {
+    background: radial-gradient(ellipse 24px 7px at 32px 34%, #2d2d2d 0 99%, transparent 100%), radial-gradient(ellipse 18px 7px at 74px 66%, #9e9e9e 0 99%, transparent 100%), radial-gradient(circle 10px at calc(100% - 28px) 50%, #d0d0d0 0 99%, transparent 100%), #f0f0f0;
+}
+
+.theme-card[data-theme-id="mono-round"] .theme-card__preview {
+    background: radial-gradient(ellipse 24px 7px at 32px 34%, #4a4a4a 0 99%, transparent 100%), radial-gradient(ellipse 18px 7px at 74px 66%, #b0b0b0 0 99%, transparent 100%), radial-gradient(circle 10px at calc(100% - 28px) 50%, #d8d8d8 0 99%, transparent 100%), #f4f4f4;
+}
+
+html[data-mode="dark"] .theme-card[data-theme-id="mono"] .theme-card__preview {
+    background: radial-gradient(ellipse 24px 7px at 32px 34%, #f5f5f5 0 99%, transparent 100%), radial-gradient(ellipse 18px 7px at 74px 66%, #6b6b6b 0 99%, transparent 100%), radial-gradient(circle 10px at calc(100% - 28px) 50%, #9e9e9e 0 99%, transparent 100%), #2a2a2a;
+}
+
+html[data-mode="dark"] .theme-card[data-theme-id="mono-round"] .theme-card__preview {
+    background: radial-gradient(ellipse 24px 7px at 32px 34%, #e0e0e0 0 99%, transparent 100%), radial-gradient(ellipse 18px 7px at 74px 66%, #7a7a7a 0 99%, transparent 100%), radial-gradient(circle 10px at calc(100% - 28px) 50%, #b0b0b0 0 99%, transparent 100%), #333333;
+}
+
+.theme-card__meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 14px;
+}
+
+.theme-card__name,
+.theme-card__author {
+    line-height: 1.4;
+}
+
+@keyframes ui-view-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ui-theme-enter {
+    from {
+        opacity: 0;
+        transform: scale(.992);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ui-ripple {
+    0% {
+        transform: scale(0);
+        opacity: .2;
+    }
+    70% {
+        opacity: .1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+@keyframes ui-card-pop {
+    0% {
+        transform: scale(.975);
+    }
+    60% {
+        transform: scale(1.012);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ui-badge-pop {
+    from {
+        opacity: 0;
+        transform: scale(.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.content-area.ui-view-enter > * {
+    animation: ui-view-enter 300ms var(--ease-emphasized) both;
+}
+
+html.ui-theme-enter .layout {
+    animation: ui-theme-enter 360ms var(--ease-emphasized);
+}
+
+.ui-ripple-host {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.ui-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .18;
+    transform: scale(0);
+    animation: ui-ripple 520ms var(--ease-standard) forwards;
+    pointer-events: none;
+}
+
+.theme-card.is-active {
+    animation: ui-card-pop 320ms var(--ease-emphasized);
+}
+
+.theme-card.is-active .theme-card__badge {
+    animation: ui-badge-pop 260ms var(--ease-emphasized);
+}
+
+/* 单色与圆角主题共用轻量按压、悬停反馈；MD3 使用自己的状态层。 */
+/* 收藏卡与领奖台内含固定定位浮层，不能对容器做缩放或位移，否则按压时菜单会跟着漂移。 */
+html:not([data-theme="md3"]) :is(.ena-btn, .home-action, .theme-card, .account-btn, .mobile-more-btn, .player-play, .search-wrap > .ena-btn) {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms var(--ease-emphasized), color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+html:not([data-theme="md3"]) :is(.ena-btn, .home-action, .theme-card, .account-btn, .mobile-more-btn, .player-play, .search-wrap > .ena-btn):active:not(:disabled):not(.is-disabled) {
+    transform: scale(.97);
+}
+
+html:not([data-theme="md3"]) :is(.home-action, .theme-card):hover {
+    transform: translateY(-2px);
+}
+
+html:not([data-theme="md3"]) :is(.home-action, .theme-card):active {
+    transform: translateY(0) scale(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content-area.ui-view-enter > *,
+    html.ui-theme-enter .layout,
+    .theme-card.is-active,
+    .theme-card.is-active .theme-card__badge,
+    .ui-ripple {
+        animation: none !important;
+    }
+
+    .ui-ripple-host {
+        display: none;
+    }
+
+    html:not([data-theme="md3"]) :is(.ena-btn, .home-action, .theme-card, .account-btn, .mobile-more-btn, .player-play, .search-wrap > .ena-btn) {
+        transition-duration: .01ms !important;
+    }
+
+    html:not([data-theme="md3"]) :is(.ena-btn, .home-action, .theme-card, .account-btn, .mobile-more-btn, .player-play, .search-wrap > .ena-btn):active,
+    html:not([data-theme="md3"]) :is(.home-action, .theme-card):hover {
+        transform: none;
+    }
 }

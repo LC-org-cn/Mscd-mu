@@ -93,15 +93,17 @@ export class ThemeManager {
         this.listeners = new Set();
     }
 
-    subscribe(fn) {
+    subscribe(fn, opts = {}) {
         this.listeners.add(fn);
-        try { fn(this.getState()); } catch (e) { console.error('[theme]', e); }
+        if (opts.immediate !== false) {
+            try { fn(this.getState()); } catch (e) { console.error('[theme]', e); }
+        }
         return () => this.listeners.delete(fn);
     }
 
     emit() {
         const state = this.getState();
-        for (const fn of this.listeners) {
+        for (const fn of [...this.listeners]) {
             try { fn(state); } catch (e) { console.error('[theme]', e); }
         }
     }
@@ -167,7 +169,7 @@ export class ThemeManager {
         const themeSettings = { ...(this.store.get().settings.themeSettings || {}), [id]: next };
         this.store.update({ settings: { ...this.store.get().settings, themeSettings } });
         this.store.persist();
-        if (this.activeListeners) {
+        if (id === this.currentThemeId && this.activeListeners) {
             for (const listener of this.activeListeners) {
                 try { listener({ themeId: id, mode: this.currentMode, settings: next, root: document.documentElement }); } catch (e) { console.error('[theme] settings listener error:', e); }
             }
@@ -194,6 +196,12 @@ export class ThemeManager {
             },
         };
         const cleanup = typeof module.setup === 'function' ? await module.setup(context) : null;
+        if (token !== this.pendingToken) {
+            if (typeof cleanup === 'function') {
+                try { cleanup(); } catch (e) { console.error('[theme] stale cleanup failed:', e); }
+            }
+            throw new Error('theme activation superseded');
+        }
         return { module, cleanup: typeof cleanup === 'function' ? cleanup : null, listeners };
     }
 
@@ -307,32 +315,31 @@ export class ThemeManager {
             Toast('主题不存在：' + id, 'warning', 2000);
             return false;
         }
-        const settings = this.store.get().settings;
-        const mode = this.resolveMode(settings.themeMode || 'auto');
+        const initial = this.store.get().settings;
+        const mode = this.resolveMode(initial.themeMode || 'auto');
         const supported = Array.isArray(meta.modes) && meta.modes.length ? meta.modes : ['light', 'dark'];
-        let nextThemeMode = settings.themeMode || 'auto';
+        let nextThemeMode = initial.themeMode || 'auto';
         if (!supported.includes(mode)) {
             nextThemeMode = supported[0];
         }
         const ok = await this.activate(id, { silent: false });
         if (!ok) return false;
-        this.store.update({ settings: { ...settings, themeId: id, themeMode: nextThemeMode } });
+        const latest = this.store.get().settings;
+        this.store.update({ settings: { ...latest, themeId: id, themeMode: nextThemeMode } });
         this.store.persist();
-        if (nextThemeMode !== settings.themeMode) {
+        if (nextThemeMode !== latest.themeMode) {
             const resolved = this.resolveMode(nextThemeMode);
             this.currentMode = resolved;
             this.applyDom('', '', resolved);
         }
-        this.applyAccent(settings.themeColor);
+        this.applyAccent(latest.themeColor);
         return true;
     }
 
     async activate(id, opts = {}) {
         const meta = this.getThemeMeta(id);
         if (!meta) return false;
-        if (id === this.currentThemeId) {
-            if (opts.silent) return true;
-        }
+        if (id === this.currentThemeId) return true;
         const token = ++this.pendingToken;
         const href = 'themes/' + meta.css;
         return new Promise((resolve) => {
@@ -352,12 +359,19 @@ export class ThemeManager {
                         loaded = await this.loadThemeModule(meta, token);
                     } catch (e) {
                         if (link.parentNode) link.parentNode.removeChild(link);
-                        Toast('主题脚本加载失败，已保留当前主题', 'danger', 2600);
+                        if (this.pendingToken === token) {
+                            Toast('主题脚本加载失败，已保留当前主题', 'danger', 2600);
+                        }
                         resolve(false);
                         return;
                     }
                     if (this.activeCleanup) {
                         try { await this.activeCleanup(); } catch (e) { console.error('[theme] cleanup failed:', e); }
+                    }
+                    if (this.pendingToken !== token) {
+                        if (link.parentNode) link.parentNode.removeChild(link);
+                        resolve(false);
+                        return;
                     }
                     const old = document.getElementById('theme-stylesheet');
                     if (old && old !== link && old.parentNode) old.parentNode.removeChild(old);
