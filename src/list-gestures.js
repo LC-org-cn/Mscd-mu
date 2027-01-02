@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { Toast } from './components.js';
+import { upgradeToHttps } from './url.js';
 
 const DRAG_THRESHOLD = 6;
 const SELECT_THRESHOLD = 6;
@@ -132,7 +133,7 @@ function buildGhostRow(song) {
     cover.className = 'song-cover';
     if (song && song.pic) {
         const img = document.createElement('img');
-        img.src = song.pic;
+        img.src = upgradeToHttps(song.pic);
         img.alt = '';
         cover.appendChild(img);
     }
@@ -173,7 +174,7 @@ function buildGhostCover(song) {
     cover.className = 'list-drag-ghost__cover';
     if (song && song.pic) {
         const img = document.createElement('img');
-        img.src = song.pic;
+        img.src = upgradeToHttps(song.pic);
         img.alt = '';
         cover.appendChild(img);
     }

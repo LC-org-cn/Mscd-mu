@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { applyApiProxy } from './api-proxy.js';
+import { upgradeToHttps } from './url.js';
 
 function withTimeout(promise, ms) {
     return Promise.race([
@@ -50,12 +51,6 @@ async function fetchWithRetry(url, options = {}, retryConfig = config.retry) {
     throw lastError;
 }
 
-function upgradeToHttps(url) {
-    if (!url) return url;
-    if (url.startsWith('http://')) return 'https://' + url.slice(7);
-    return url;
-}
-
 function extractIdFromUrl(url) {
     if (!url) return '';
     try {
@@ -94,7 +89,7 @@ function normalizeSong(raw) {
         albumId: '',
         pop: null,
         url: raw.url ?? '',
-        pic: raw.pic ?? raw.cover ?? '',
+        pic: upgradeToHttps(raw.pic ?? raw.cover ?? ''),
         lrc: raw.lrc ?? '',
         duration: raw.duration ?? 0,
         trackNo: Number.isFinite(Number(raw.no)) && Number(raw.no) > 0 ? Number(raw.no) : null,
@@ -263,7 +258,7 @@ class NeteaseAdapter {
             ?? item.album?.name
             ?? '';
         const albumId = String(albumObj.id ?? item.al?.id ?? item.album?.id ?? '');
-        const pic = albumObj.picUrl ?? albumObj.pic ?? '';
+        const pic = upgradeToHttps(albumObj.picUrl ?? albumObj.pic ?? '');
 
         let duration = Number(item.dt ?? item.duration ?? 0) || 0;
         if (duration > 10000) duration = Math.round(duration / 1000);
@@ -324,7 +319,7 @@ class NeteaseAdapter {
             title: item.name ?? '',
             artist: alias,
             url: '',
-            pic: item.picUrl ?? item.img1v1Url ?? '',
+            pic: upgradeToHttps(item.picUrl ?? item.img1v1Url ?? ''),
             lrc: '',
             duration: 0,
             _type: 'artist',
@@ -340,7 +335,7 @@ class NeteaseAdapter {
         return {
             uid: String(item.userId ?? ''),
             nickname: item.nickname ?? '',
-            avatarUrl: item.avatarUrl ?? '',
+            avatarUrl: upgradeToHttps(item.avatarUrl ?? ''),
             signature: item.signature ?? '',
         };
     }
@@ -351,7 +346,7 @@ class NeteaseAdapter {
             id: String(item.id ?? ''),
             title: item.name ?? '',
             artist: item.creator?.nickname ?? '',
-            pic: item.coverImgUrl ?? '',
+            pic: upgradeToHttps(item.coverImgUrl ?? ''),
             lrc: '',
             duration: 0,
             _type: 'playlist',
@@ -380,7 +375,7 @@ class NeteaseAdapter {
             artist,
             artists,
             url: '',
-            pic: item.picUrl ?? item.blurPicUrl ?? '',
+            pic: upgradeToHttps(item.picUrl ?? item.blurPicUrl ?? ''),
             lrc: '',
             duration: 0,
             _type: 'album',
@@ -399,7 +394,7 @@ class NeteaseAdapter {
             title: item.name ?? '',
             artist: item.creator?.nickname ?? '',
             url: '',
-            pic: item.coverImgUrl ?? '',
+            pic: upgradeToHttps(item.coverImgUrl ?? ''),
             lrc: '',
             duration: 0,
             _type: 'playlist',
@@ -687,7 +682,7 @@ class NeteaseAdapter {
         return {
             id: String(a.id ?? id),
             name: a.name ?? '',
-            pic: a.cover ?? a.avatar ?? '',
+            pic: upgradeToHttps(a.cover ?? a.avatar ?? ''),
             alias,
             briefDesc: a.briefDesc ?? '',
             albumSize: a.albumSize ?? 0,
@@ -735,7 +730,7 @@ class NeteaseAdapter {
         return {
             uid: String(profile.userId ?? uid),
             nickname: profile.nickname ?? '',
-            avatarUrl: profile.avatarUrl ?? '',
+            avatarUrl: upgradeToHttps(profile.avatarUrl ?? ''),
             signature: profile.signature ?? '',
             description: profile.description ?? '',
             playlistCount: profile.playlistCount ?? 0,
@@ -759,7 +754,7 @@ class NeteaseAdapter {
             return {
                 uid: String(u.userId ?? ''),
                 nickname: u.nickname ?? '',
-                avatarUrl: u.avatarUrl ?? '',
+                avatarUrl: upgradeToHttps(u.avatarUrl ?? ''),
                 signature: u.signature ?? '',
                 userType: u.userType ?? 0,
                 artistId: u.artistId ? String(u.artistId) : '',
@@ -987,7 +982,7 @@ export class Meting {
     }
 
     async resolveCover(song) {
-        return song?.pic || '';
+        return upgradeToHttps(song?.pic || '');
     }
 
     async playlist(id) {

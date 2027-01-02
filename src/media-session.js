@@ -1,3 +1,5 @@
+import { upgradeToHttps } from './url.js';
+
 let mediaSession = null;
 let lastPositionUpdate = 0;
 const POSITION_UPDATE_INTERVAL = 5000;
@@ -13,12 +15,12 @@ export function updateMetadata(song) {
     const artwork = [];
     if (song.pic) {
         artwork.push(
-            { src: song.pic, sizes: '96x96', type: 'image/jpeg' },
-            { src: song.pic, sizes: '128x128', type: 'image/jpeg' },
-            { src: song.pic, sizes: '192x192', type: 'image/jpeg' },
-            { src: song.pic, sizes: '256x256', type: 'image/jpeg' },
-            { src: song.pic, sizes: '384x384', type: 'image/jpeg' },
-            { src: song.pic, sizes: '512x512', type: 'image/jpeg' }
+            { src: upgradeToHttps(song.pic), sizes: '96x96', type: 'image/jpeg' },
+            { src: upgradeToHttps(song.pic), sizes: '128x128', type: 'image/jpeg' },
+            { src: upgradeToHttps(song.pic), sizes: '192x192', type: 'image/jpeg' },
+            { src: upgradeToHttps(song.pic), sizes: '256x256', type: 'image/jpeg' },
+            { src: upgradeToHttps(song.pic), sizes: '384x384', type: 'image/jpeg' },
+            { src: upgradeToHttps(song.pic), sizes: '512x512', type: 'image/jpeg' }
         );
     }
     try {

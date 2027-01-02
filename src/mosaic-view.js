@@ -1,6 +1,7 @@
 import { el } from './dom.js';
 import { store } from './store.js';
 import { icon, renderArtistInto, renderAlbumInto, closeAllMenus, Toast, copyText, shareSong, openShareCardModal, positionFloatingMenu } from './components.js';
+import { upgradeToHttps } from './url.js';
 
 const GOLDEN = 0.6180339887498949;
 const CHUNK_HEIGHT = 1000;
@@ -92,17 +93,18 @@ function classify(u) {
 }
 
 function imageSrc(url, w, h) {
-    if (!url) return '';
-    if (url.indexOf('music.126.net') === -1) return url;
+    const normalized = upgradeToHttps(url);
+    if (!normalized) return '';
+    if (normalized.indexOf('music.126.net') === -1) return normalized;
     try {
-        const u = new URL(url);
+        const u = new URL(normalized);
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const ww = Math.max(64, Math.round(w * dpr));
         const hh = Math.max(64, Math.round(h * dpr));
         u.searchParams.set('param', ww + 'y' + hh);
         return u.toString();
     } catch {
-        return url;
+        return normalized;
     }
 }
 

@@ -1,6 +1,7 @@
 import { mountVirtualSongs } from './virtual-list.js';
 import { el } from './dom.js';
 import { store } from './store.js';
+import { upgradeToHttps } from './url.js';
 import {
     icon,
     SongRow,
@@ -149,7 +150,7 @@ export function createToplistsActions(ctx) {
             const merged = {
                 id,
                 title: meta.title || cached?.title || '加载中…',
-                pic: meta.pic || cached?.pic || '',
+                pic: upgradeToHttps(meta.pic || cached?.pic || ''),
                 updateFrequency: meta.updateFrequency || cached?.updateFrequency || '',
                 trackCount: meta.trackCount || cached?.trackCount || 0,
                 playCount: meta.playCount || cached?.playCount || 0,
@@ -172,7 +173,7 @@ export function createToplistsActions(ctx) {
                 if (!updated.title || updated.title === '加载中…') {
                     updated.title = tracks.length ? (tracks[0].album || '排行榜') : '排行榜';
                 }
-                if (!updated.pic) updated.pic = tracks[0]?.pic || '';
+                if (!updated.pic) updated.pic = upgradeToHttps(tracks[0]?.pic || '');
                 if (!updated.trackCount) updated.trackCount = tracks.length;
                 store.update({ toplists: { ...now, detail: updated } });
             } catch (err) {
@@ -278,7 +279,7 @@ export function TopListsView(ctx) {
         });
         const cover = el('div', { class: 'toplist-podium__cover' });
         if (song.pic) {
-            const img = el('img', { src: song.pic, alt: '', loading: 'lazy' });
+            const img = el('img', { src: upgradeToHttps(song.pic), alt: '', loading: 'lazy' });
             img.addEventListener('error', () => {
                 cover.innerHTML = '';
                 cover.appendChild(icon('music'));
@@ -364,12 +365,12 @@ export function TopListsView(ctx) {
 
         const header = el('div', { class: 'detail-header' });
         const bg = el('div', { class: 'detail-header__bg' });
-        if (detail.pic) bg.style.backgroundImage = `url("${detail.pic}")`;
+        if (detail.pic) bg.style.backgroundImage = `url("${upgradeToHttps(detail.pic)}")`;
         header.appendChild(bg);
 
         const cover = el('div', { class: 'detail-header__cover' });
         if (detail.pic) {
-            const img = el('img', { src: detail.pic, alt: '' });
+            const img = el('img', { src: upgradeToHttps(detail.pic), alt: '' });
             img.addEventListener('error', () => {
                 cover.innerHTML = '';
                 cover.appendChild(icon('music'));
