@@ -1,6 +1,7 @@
 import { el, clear } from './dom.js';
 import { icon } from './components.js';
 import { store } from './store.js';
+import { upgradeToHttps } from './url.js';
 
 const HISTORY_KEY = 'mscd-search-history';
 const HISTORY_MAX = 5;
@@ -170,8 +171,9 @@ export function initSearchSuggest({ input, anchor, fetchSuggest, onSelect }) {
 
     function iconNode(name, pic) {
         const wrap = el('span', { class: 'search-suggest__icon' });
-        if (pic) {
-            const src = pic.includes('?') ? pic : `${pic}?param=80y80`;
+        const normalized = upgradeToHttps(pic);
+        if (normalized) {
+            const src = normalized.includes('?') ? normalized : `${normalized}?param=80y80`;
             const img = el('img', { src, alt: '', loading: 'lazy' });
             img.addEventListener('error', () => {
                 wrap.textContent = '';
@@ -308,7 +310,7 @@ export function initSearchSuggest({ input, anchor, fetchSuggest, onSelect }) {
                 }
                 for (const song of (data.songs || []).slice(0, 3)) {
                     if (!song || !song.id) continue;
-                    suggestEntries.push({ kind: 'song', id: String(song.id), title: song.title || '', artist: song.artist || '', album: song.album || '', pic: song.pic || '' });
+                    suggestEntries.push({ kind: 'song', id: String(song.id), title: song.title || '', artist: song.artist || '', album: song.album || '', pic: upgradeToHttps(song.pic || '') });
                 }
                 for (const artist of (data.artists || []).slice(0, 2)) {
                     if (!artist || !artist.id) continue;
@@ -316,11 +318,11 @@ export function initSearchSuggest({ input, anchor, fetchSuggest, onSelect }) {
                     if (artist.artist) parts.push(artist.artist);
                     const musicSize = artist._extra && artist._extra.musicSize;
                     if (musicSize) parts.push(`${musicSize} 首单曲`);
-                    suggestEntries.push({ kind: 'artist', id: String(artist.id), title: artist.title || '', sub: parts.join(' · '), pic: artist.pic || '' });
+                    suggestEntries.push({ kind: 'artist', id: String(artist.id), title: artist.title || '', sub: parts.join(' · '), pic: upgradeToHttps(artist.pic || '') });
                 }
                 for (const album of (data.albums || []).slice(0, 2)) {
                     if (!album || !album.id) continue;
-                    suggestEntries.push({ kind: 'album', id: String(album.id), title: album.title || '', artist: album.artist || '', pic: album.pic || '' });
+                    suggestEntries.push({ kind: 'album', id: String(album.id), title: album.title || '', artist: album.artist || '', pic: upgradeToHttps(album.pic || '') });
                 }
             }
             const keywordEntries = suggestEntries.filter((entry) => entry.kind === 'keyword');

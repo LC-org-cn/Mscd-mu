@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { upgradeToHttps } from './url.js';
 
 const CARD_W = 1080;
 const CARD_H = 1320;
@@ -30,12 +31,12 @@ function tryLoadImage(url, timeout = 10000) {
             clearTimeout(timer);
             reject(new Error('图片加载失败'));
         };
-        img.src = url;
+        img.src = upgradeToHttps(url);
     });
 }
 
 async function loadCover(song) {
-    const original = song.pic || '';
+    const original = upgradeToHttps(song.pic || '');
     if (!original) return null;
     try { return await tryLoadImage(original); } catch {}
     return null;

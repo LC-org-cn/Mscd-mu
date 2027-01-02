@@ -2,6 +2,7 @@ import { el } from './dom.js';
 import { store } from './store.js';
 import { renderShareCard, sanitizeFilename } from './share-card.js';
 import { getTracksBySongId, formatHistoryTime } from './history.js';
+import { upgradeToHttps } from './url.js';
 
 const ABOUT_STORAGE_KEY = 'mscd-about-read-version';
 
@@ -835,7 +836,7 @@ export function SongRow(song, handlers = {}) {
 
     const coverEl = el('div', { class: 'song-cover' });
     if (song.pic) {
-        const img = el('img', { src: song.pic, alt: '', loading: 'lazy' });
+        const img = el('img', { src: upgradeToHttps(song.pic), alt: '', loading: 'lazy' });
         img.addEventListener('error', () => {
             coverEl.innerHTML = '';
             coverEl.appendChild(icon('music'));
@@ -1096,7 +1097,7 @@ export function CollectionCard(item, handlers = {}) {
 
     const coverEl = el('div', { class: 'collection-card__cover' });
     if (item.pic) {
-        const img = el('img', { src: item.pic, alt: '', loading: 'lazy' });
+        const img = el('img', { src: upgradeToHttps(item.pic), alt: '', loading: 'lazy' });
         img.addEventListener('error', () => {
             coverEl.innerHTML = '';
             coverEl.appendChild(icon('music'));
@@ -1227,7 +1228,7 @@ export function ArtistCard(item, handlers = {}) {
 
     const coverEl = el('div', { class: 'artist-card__cover' });
     if (item.pic) {
-        const img = el('img', { src: item.pic, alt: '', loading: 'lazy' });
+        const img = el('img', { src: upgradeToHttps(item.pic), alt: '', loading: 'lazy' });
         img.addEventListener('error', () => {
             coverEl.innerHTML = '';
             coverEl.appendChild(icon('music'));
@@ -1262,7 +1263,7 @@ export function MvCard(item, handlers = {}) {
 
     const coverEl = el('div', { class: 'mv-card__cover' });
     if (item.pic) {
-        const img = el('img', { src: item.pic, alt: '', loading: 'lazy' });
+        const img = el('img', { src: upgradeToHttps(item.pic), alt: '', loading: 'lazy' });
         img.addEventListener('error', () => {
             coverEl.innerHTML = '';
             coverEl.appendChild(icon('video'));
@@ -1695,7 +1696,7 @@ export function AccountButton({ account, onConnect, onDisconnect, onOpenAbout })
 
     const avatarEl = el('span', { class: 'account-btn__avatar' });
     if (account.avatarUrl) {
-        const img = el('img', { src: account.avatarUrl, alt: '' });
+        const img = el('img', { src: upgradeToHttps(account.avatarUrl), alt: '' });
         img.addEventListener('error', () => {
             avatarEl.innerHTML = '';
             avatarEl.appendChild(icon('user'));

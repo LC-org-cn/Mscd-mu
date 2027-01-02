@@ -1,5 +1,6 @@
 import { el } from './dom.js';
 import { store } from './store.js';
+import { upgradeToHttps } from './url.js';
 import { THEME_MODES } from './theme.js';
 import {
     icon,
@@ -819,7 +820,7 @@ export async function openMvDownloadOptionsModal(song, ctx, mode = 'now') {
                 title: detail.name || song.title || '',
                 artist: detail.artistName || song.artist || '',
                 album: '',
-                pic: detail.cover || song.pic || '',
+                pic: upgradeToHttps(detail.cover || song.pic || ''),
                 duration: (detail.duration || 0) / 1000,
             };
             if (mode === 'addToList') {
@@ -917,7 +918,7 @@ export function openBatchAddModal(songs, ctx, mode, album = null) {
                     title: album.title || '未知专辑',
                     artist: album.artist || '',
                     album: album.title || '',
-                    pic: album.pic || '',
+                    pic: upgradeToHttps(album.pic || ''),
                     _historyRecord: r.historyRecord !== false,
                     tracks: prepared,
                 });
@@ -1059,7 +1060,7 @@ function collectionMeta(item) {
         title: item.title,
         artist: item.artist,
         artists: item.artists || [],
-        pic: item.pic,
+        pic: upgradeToHttps(item.pic),
         trackCount: item._type === 'playlist'
             ? (item._extra?.trackCount || 0)
             : (item._extra?.size || 0),
@@ -1305,12 +1306,12 @@ export function SearchView(ctx) {
 
         const header = el('div', { class: 'detail-header' });
         const bg = el('div', { class: 'detail-header__bg' });
-        if (detail.pic) bg.style.backgroundImage = `url("${detail.pic}")`;
+        if (detail.pic) bg.style.backgroundImage = `url("${upgradeToHttps(detail.pic)}")`;
         header.appendChild(bg);
 
         const cover = el('div', { class: 'detail-header__cover artist-detail__cover' });
         if (detail.pic) {
-            const img = el('img', { src: detail.pic, alt: '' });
+            const img = el('img', { src: upgradeToHttps(detail.pic), alt: '' });
             img.addEventListener('error', () => {
                 cover.innerHTML = '';
                 cover.appendChild(icon('music'));
@@ -1351,7 +1352,7 @@ export function SearchView(ctx) {
             root.appendChild(ErrorState(detail.error, () => openArtistDetail({
                 id: detail.id,
                 title: detail.name,
-                pic: detail.pic,
+                pic: upgradeToHttps(detail.pic),
                 artist: detail.alias,
             })));
             store.setVisibleTracks([]);
@@ -1376,12 +1377,12 @@ export function SearchView(ctx) {
         const header = el('div', { class: 'detail-header' });
 
         const bg = el('div', { class: 'detail-header__bg' });
-        if (detail.pic) bg.style.backgroundImage = `url("${detail.pic}")`;
+        if (detail.pic) bg.style.backgroundImage = `url("${upgradeToHttps(detail.pic)}")`;
         header.appendChild(bg);
 
         const cover = el('div', { class: 'detail-header__cover' });
         if (detail.pic) {
-            const img = el('img', { src: detail.pic, alt: '' });
+            const img = el('img', { src: upgradeToHttps(detail.pic), alt: '' });
             img.addEventListener('error', () => {
                 cover.innerHTML = '';
                 cover.appendChild(icon('music'));
@@ -1441,7 +1442,7 @@ export function SearchView(ctx) {
                 return;
             }
             openBatchAddModal(detail.tracks, ctx, 'append', detail.kind === 'album'
-                ? { id: detail.id, title: detail.title, artist: detail.artist, pic: detail.pic }
+                ? { id: detail.id, title: detail.title, artist: detail.artist, pic: upgradeToHttps(detail.pic) }
                 : null);
         });
 
@@ -2507,7 +2508,7 @@ export function MyFavoritesView(ctx) {
                                 musicSize: a.musicSize ?? 0,
                                 albumSize: a.albumSize ?? 0,
                                 nickname: a.name || u.nickname,
-                                avatarUrl: a.cover || a.avatar || u.avatarUrl,
+                                avatarUrl: upgradeToHttps(a.cover || a.avatar || u.avatarUrl),
                             };
                         }
                     }
@@ -2562,7 +2563,7 @@ export function MyFavoritesView(ctx) {
         const meta = {
             id: item.artistId || item.uid,
             title: item.nickname || '',
-            pic: item.avatarUrl || '',
+            pic: upgradeToHttps(item.avatarUrl || ''),
             _type: 'artist',
             _extra: {
                 musicSize: item.musicSize || 0,
@@ -2579,7 +2580,7 @@ export function MyFavoritesView(ctx) {
                 ctx.searchActions.openArtist(artistId, {
                     id: artistId,
                     title: item.nickname || '',
-                    pic: item.avatarUrl || '',
+                    pic: upgradeToHttps(item.avatarUrl || ''),
                 });
             },
         });
@@ -2594,7 +2595,7 @@ export function MyFavoritesView(ctx) {
                     id: item.id,
                     title: item.title,
                     artist: item.artist,
-                    pic: item.pic,
+                    pic: upgradeToHttps(item.pic),
                     trackCount: item._extra?.trackCount || 0,
                     description: item._extra?.description || '',
                 });

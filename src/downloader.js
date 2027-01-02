@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { store } from './store.js';
 import { recordDownload } from './history.js';
 import { applyApiProxy } from './api-proxy.js';
+import { upgradeToHttps } from './url.js';
 
 const FS_DB_NAME = 'mscd-fs';
 const FS_STORE_NAME = 'handles';
@@ -513,6 +514,7 @@ function cacheCover(key, value) {
 }
 
 async function fetchCoverAsBytes(coverUrl) {
+    coverUrl = upgradeToHttps(coverUrl);
     if (!coverUrl) return null;
 
     if (coverCache.has(coverUrl)) return coverCache.get(coverUrl);
@@ -890,7 +892,7 @@ export class Downloader {
             title: s.title || '',
             artist: s.artist || '',
             album: s.album || '',
-            pic: s.pic || '',
+            pic: upgradeToHttps(s.pic || ''),
             duration: Number(s.duration) || 0,
             batchId: String(opts.batchId || ''),
         }).catch(() => {});
@@ -1049,7 +1051,7 @@ export class Downloader {
             title: track.title,
             artist: track.artist,
             album: track.album || '',
-            pic: track.pic || '',
+            pic: upgradeToHttps(track.pic || ''),
             _quality: track._quality,
             _withLyric: track._withLyric,
             _lyricOnly: track._lyricOnly,
@@ -1120,7 +1122,7 @@ export class Downloader {
             title: track.title,
             artist: track.artist,
             album: track.album || '',
-            pic: track.pic || '',
+            pic: upgradeToHttps(track.pic || ''),
             _quality: track._quality,
             _withLyric: track._withLyric,
             _lyricOnly: track._lyricOnly,
@@ -1157,7 +1159,7 @@ export class Downloader {
                 title: track.title,
                 artist: track.artist,
                 album: track.album || '',
-                pic: track.pic || '',
+                pic: upgradeToHttps(track.pic || ''),
                 _quality: track._quality,
                 _withLyric: track._withLyric,
                 _lyricOnly: track._lyricOnly,
@@ -1211,7 +1213,7 @@ export class Downloader {
                 title: t.title,
                 artist: t.artist,
                 album: t.album || '',
-                pic: t.pic || '',
+                pic: upgradeToHttps(t.pic || ''),
                 _quality: t._quality,
                 _withLyric: false,
                 _lyricOnly: true,
@@ -1263,7 +1265,7 @@ export class Downloader {
             title: detail.name || song.title || '',
             artist: detail.artistName || song.artist || '',
             album: '',
-            cover: detail.cover || song.pic || '',
+            cover: upgradeToHttps(detail.cover || song.pic || ''),
             kind: 'mv',
             br: actualBr,
         };
@@ -1380,7 +1382,7 @@ export class Downloader {
             year,
             bpm,
             genre,
-            cover: song.pic || '',
+            cover: upgradeToHttps(song.pic || ''),
             kind: 'audio',
             track: song._trackNo || null,
             trackTotal: song._trackTotal || null,
@@ -1404,7 +1406,7 @@ export class Downloader {
             year: meta.year,
             bpm: meta.bpm,
             genre: meta.genre,
-            coverUrl: meta.cover,
+            coverUrl: upgradeToHttps(meta.cover),
             track: meta.track || null,
             trackTotal: meta.trackTotal || null,
             writeTitle: meta.writeTitle !== false,
@@ -1527,7 +1529,7 @@ export class Downloader {
             title: song.title || '未知歌曲',
             artist: song.artist || '',
             album: song.album || '',
-            pic: song.pic || '',
+            pic: upgradeToHttps(song.pic || ''),
             _quality: song._quality ?? quality,
             _withLyric: withLyric,
             _lyricOnly: song._lyricOnly || false,
@@ -1607,7 +1609,7 @@ export class Downloader {
             }
 
             if (meta.kind === 'mv') {
-                updateTrack({ title: meta.title, artist: meta.artist, pic: meta.cover });
+                updateTrack({ title: meta.title, artist: meta.artist, pic: upgradeToHttps(meta.cover) });
             }
 
             updateTrack({ status: 'downloading' });
@@ -1744,7 +1746,7 @@ export class Downloader {
             title: song.title || '未知歌曲',
             artist: song.artist || '',
             album: song.album || '',
-            pic: song.pic || '',
+            pic: upgradeToHttps(song.pic || ''),
             _quality: song._quality ?? quality,
             _withLyric: withLyric,
             _lyricOnly: song._lyricOnly || false,
@@ -1826,7 +1828,7 @@ export class Downloader {
             }
 
             if (meta.kind === 'mv') {
-                updateTrack({ title: meta.title, artist: meta.artist, pic: meta.cover });
+                updateTrack({ title: meta.title, artist: meta.artist, pic: upgradeToHttps(meta.cover) });
             }
 
             updateTrack({ status: 'downloading' });
@@ -2021,7 +2023,7 @@ export class Downloader {
                 title: t.title,
                 artist: t.artist,
                 album: t.album || '',
-                pic: t.pic || '',
+                pic: upgradeToHttps(t.pic || ''),
                 _quality: t._quality,
                 _kind: t._kind || (t._lyricOnly ? 'lyric' : 'audio'),
                 _withLyric: t._withLyric,
@@ -2078,7 +2080,7 @@ export class Downloader {
                 title: song.title || '未知歌曲',
                 artist: song.artist || '',
                 album: song.album || '',
-                pic: song.pic || '',
+                pic: upgradeToHttps(song.pic || ''),
                 _quality: song._quality ?? quality,
                 _kind: song._kind || 'audio',
                 _withLyric: !!song._withLyric,
@@ -2220,7 +2222,7 @@ export class Downloader {
                 }
 
                 if (meta.kind === 'mv') {
-                    updateTrack(trackId, { title: meta.title, artist: meta.artist, pic: meta.cover });
+                    updateTrack(trackId, { title: meta.title, artist: meta.artist, pic: upgradeToHttps(meta.cover) });
                 }
 
                 updateTrack(trackId, { status: 'downloading' });
@@ -2544,7 +2546,7 @@ export class Downloader {
                 title: t.title,
                 artist: t.artist,
                 album: t.album || '',
-                pic: t.pic || '',
+                pic: upgradeToHttps(t.pic || ''),
                 _quality: t._quality,
                 _kind: t._kind || (t._lyricOnly ? 'lyric' : 'audio'),
                 _withLyric: t._withLyric,
@@ -2602,7 +2604,7 @@ export class Downloader {
                 title: song.title || '未知歌曲',
                 artist: song.artist || '',
                 album: song.album || '',
-                pic: song.pic || '',
+                pic: upgradeToHttps(song.pic || ''),
                 _quality: song._quality ?? quality,
                 _kind: song._kind || 'audio',
                 _withLyric: !!song._withLyric,
@@ -2728,7 +2730,7 @@ export class Downloader {
                 }
 
                 if (meta.kind === 'mv') {
-                    updateTrack(trackId, { title: meta.title, artist: meta.artist, pic: meta.cover });
+                    updateTrack(trackId, { title: meta.title, artist: meta.artist, pic: upgradeToHttps(meta.cover) });
                 }
 
                 updateTrack(trackId, { status: 'downloading' });

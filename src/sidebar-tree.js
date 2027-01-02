@@ -2,6 +2,7 @@ import { mountVirtualSongs } from './virtual-list.js';
 import { store } from './store.js';
 import { el } from './dom.js';
 import { renderArtistInto } from './components.js';
+import { upgradeToHttps } from './url.js';
 
 let ctx = null;
 let favCache = null;
@@ -358,7 +359,7 @@ function openPlaylistDetail(playlist) {
         id: playlist.id,
         title: playlist.title,
         artist: playlist.artist,
-        pic: playlist.pic,
+        pic: upgradeToHttps(playlist.pic),
         trackCount: playlist._extra?.trackCount || 0,
         description: playlist._extra?.description || '',
     });
@@ -581,7 +582,7 @@ function renderFavorites(panel) {
                             ctx.searchActions.openArtist(artistId, {
                                 id: artistId,
                                 title: u.nickname || '',
-                                pic: u.avatarUrl || '',
+                                pic: upgradeToHttps(u.avatarUrl || ''),
                             });
                         },
                     });

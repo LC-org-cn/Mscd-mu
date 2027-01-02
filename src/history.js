@@ -1,4 +1,6 @@
 
+import { upgradeToHttps } from './url.js';
+
 const DB_NAME = 'mscd-history';
 const DB_VERSION = 1;
 const BATCH_STORE = 'batches';
@@ -56,7 +58,7 @@ export async function recordDownload(entry) {
             title: String(entry.title || ''),
             artist: String(entry.artist || ''),
             album: String(entry.album || ''),
-            pic: String(entry.pic || ''),
+            pic: upgradeToHttps(String(entry.pic || '')),
             duration: Number(entry.duration) || 0,
             batchId: String(entry.batchId || ''),
             finishedAt: entry.finishedAt || now,

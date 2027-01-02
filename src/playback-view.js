@@ -4,6 +4,7 @@ import { loadLyric, findCurrentIndex } from './lyric.js';
 import { openDownloadOptionsModal, handleDownloadLyric } from './views.js';
 import { buildUrl } from './router.js';
 import { fetchWikiDetail } from './wiki.js';
+import { upgradeToHttps } from './url.js';
 
 const SCROLL_DURATION = 280;
 const SCROLL_EASE = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
@@ -205,7 +206,7 @@ export function initPlaybackView(ctx) {
         const card = el('div', { class: 'playback-playlist-card' });
         const cover = el('div', { class: 'playback-playlist-cover' });
         if (pl.pic) {
-            const img = el('img', { src: pl.pic, alt: '', loading: 'lazy' });
+            const img = el('img', { src: upgradeToHttps(pl.pic), alt: '', loading: 'lazy' });
             img.addEventListener('error', () => {
                 cover.innerHTML = '';
                 cover.appendChild(icon('music'));
@@ -228,7 +229,7 @@ export function initPlaybackView(ctx) {
                 id: pl.id,
                 title: pl.title,
                 artist: '',
-                pic: pl.pic,
+                pic: upgradeToHttps(pl.pic),
                 trackCount: 0,
                 description: '',
             });
@@ -856,7 +857,7 @@ export function initPlaybackView(ctx) {
         coverEl.innerHTML = '';
         if (song && song.pic) {
             const img = document.createElement('img');
-            img.src = song.pic;
+            img.src = upgradeToHttps(song.pic);
             img.alt = '';
             img.addEventListener('error', () => {
                 coverEl.innerHTML = '';
@@ -876,7 +877,7 @@ export function initPlaybackView(ctx) {
     }
 
     function proxiedCover(url) {
-        return url || '';
+        return upgradeToHttps(url || '');
     }
 
     function extractPalette(imgUrl) {
@@ -991,7 +992,7 @@ export function initPlaybackView(ctx) {
 
     function renderBg(song) {
         if (song && song.pic) {
-            bg.style.backgroundImage = `url("${song.pic}")`;
+            bg.style.backgroundImage = `url("${upgradeToHttps(song.pic)}")`;
             updateGlow(song.pic);
         } else {
             bg.style.backgroundImage = '';

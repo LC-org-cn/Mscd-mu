@@ -1,6 +1,7 @@
 import { mountVirtualSongs } from './src/virtual-list.js';
 import { config } from './config.js';
 import { Meting } from './src/api.js';
+import { upgradeToHttps } from './src/url.js';
 import { store } from './src/store.js';
 import { resolveMode } from './src/theme.js';
 import { Player } from './src/player.js';
@@ -127,7 +128,7 @@ function cacheDetailMeta(kind, meta) {
         id: meta.id,
         title: meta.title || '',
         artist: meta.artist || '',
-        pic: meta.pic || '',
+        pic: upgradeToHttps(meta.pic || ''),
         trackCount: meta.trackCount || 0,
         description: meta.description || '',
     };
@@ -305,7 +306,7 @@ const searchActions = {
                     title: meta.title,
                     artist: meta.artist,
                     artists: meta.artists || [],
-                    pic: meta.pic || '',
+                    pic: upgradeToHttps(meta.pic || ''),
                     trackCount: meta.trackCount || 0,
                     description: meta.description || '',
                     tracks: [],
@@ -336,7 +337,7 @@ const searchActions = {
                         updated.title = first.album || '未知专辑';
                         updated.artist = first.artist || '';
                         updated.artists = first.artists || [];
-                        updated.pic = first.pic || '';
+                        updated.pic = upgradeToHttps(first.pic || '');
                         updated.trackCount = tracks.length;
                     } else {
                         updated.title = '未知专辑';
@@ -344,7 +345,7 @@ const searchActions = {
                 } else {
                     updated.title = '歌单';
                     if (tracks.length) {
-                        updated.pic = updated.pic || tracks[0].pic || '';
+                        updated.pic = upgradeToHttps(updated.pic || tracks[0].pic || '');
                         updated.trackCount = tracks.length;
                     }
                 }
@@ -355,7 +356,7 @@ const searchActions = {
                     title: updated.title,
                     artist: updated.artist,
                     artists: updated.artists || [],
-                    pic: updated.pic,
+                    pic: upgradeToHttps(updated.pic),
                     trackCount: updated.trackCount || tracks.length,
                     description: updated.description || '',
                 });
@@ -385,7 +386,7 @@ const searchActions = {
             id,
             title: meta.title || cached?.title || '',
             artist: meta.artist || cached?.artist || '',
-            pic: meta.pic || cached?.pic || '',
+            pic: upgradeToHttps(meta.pic || cached?.pic || ''),
         };
         cacheDetailMeta('artist', merged);
 
@@ -434,7 +435,7 @@ const searchActions = {
                     detail: {
                         ...cur.detail,
                         name: info.name || meta.title || '',
-                        pic: info.pic || meta.pic || '',
+                        pic: upgradeToHttps(info.pic || meta.pic || ''),
                         alias: info.alias || meta.artist || '',
                         briefDesc: info.briefDesc || '',
                         albumSize: info.albumSize || 0,
@@ -489,7 +490,7 @@ const searchActions = {
                     id,
                     title: info.title,
                     artist: info.artist,
-                    pic: info.pic,
+                    pic: upgradeToHttps(info.pic),
                     trackCount: info._extra?.trackCount || 0,
                     description: info._extra?.description || '',
                 };
@@ -603,7 +604,7 @@ function bindSearchBar() {
             } else if (item.kind === 'artist') {
                 recordSearchHistory(item.title);
                 input.value = item.title || '';
-                searchActions.openArtist(item.id, { title: item.title || '', pic: item.pic || '' });
+                searchActions.openArtist(item.id, { title: item.title || '', pic: upgradeToHttps(item.pic || '') });
             } else if (item.kind === 'album') {
                 recordSearchHistory(item.title);
                 input.value = item.title || '';
@@ -1310,7 +1311,7 @@ function bindPlayerBar() {
                 coverEl.innerHTML = '';
                 if (detail.cover) {
                     const img = document.createElement('img');
-                    img.src = detail.cover;
+                    img.src = upgradeToHttps(detail.cover);
                     img.alt = '';
                     img.onerror = () => {
                         coverEl.innerHTML = '';
@@ -1336,7 +1337,7 @@ function bindPlayerBar() {
                 coverEl.innerHTML = '';
                 if (song.pic) {
                     const img = document.createElement('img');
-                    img.src = song.pic;
+                    img.src = upgradeToHttps(song.pic);
                     img.alt = '';
                     img.onerror = () => {
                         coverEl.innerHTML = '';
@@ -1460,7 +1461,7 @@ async function openAccountModal() {
                     avatar.className = 'account-modal__candidate-avatar';
                     if (u.avatarUrl) {
                         const img = document.createElement('img');
-                        img.src = u.avatarUrl;
+                        img.src = upgradeToHttps(u.avatarUrl);
                         img.alt = '';
                         avatar.appendChild(img);
                     }
@@ -1498,7 +1499,7 @@ async function openAccountModal() {
                     account: {
                         uid: detail.uid,
                         nickname: detail.nickname,
-                        avatarUrl: detail.avatarUrl,
+                        avatarUrl: upgradeToHttps(detail.avatarUrl),
                         signature: detail.signature,
                         playlistCount: detail.playlistCount,
                         followeds: detail.followeds,
