@@ -201,6 +201,9 @@ function buildAllowedHosts(env) {
     addFromUrl(config.backend);
     for (const backend of Object.values(config.backends || {})) {
         addFromUrl(backend && backend.base);
+        for (const fallback of (Array.isArray(backend?.fallbacks) ? backend.fallbacks : [])) {
+            addFromUrl(fallback);
+        }
     }
     addFromUrl(config.wiki && config.wiki.summaryApi);
     addFromUrl(config.wiki && config.wiki.detailApi);

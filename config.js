@@ -15,6 +15,8 @@ export const config = {
     backends: {
         meting: {
             base: 'https://api.qijieya.cn/meting/',
+            // 主源响应异常或取址失败时按顺序回退；原地址与请求方式保持不变
+            fallbacks: ['https://meting.api.legspcpd.asia/api'],
         },
         netease: {
             base: 'https://zm.wwoyun.cn/',

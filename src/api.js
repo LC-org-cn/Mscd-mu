@@ -51,6 +51,28 @@ async function fetchWithRetry(url, options = {}, retryConfig = config.retry) {
     throw lastError;
 }
 
+async function fetchOnce(url, options = {}) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), config.timeout);
+
+    try {
+        return await fetch(url, {
+            ...options,
+            signal: controller.signal,
+            redirect: 'follow',
+        });
+    } catch (error) {
+        if (error.name === 'AbortError') throw new Error('请求超时');
+        throw error;
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
+function hasMetingWarning(text) {
+    return /<br\s*\/?>|<\/?b>|Deprecated\s*:|Fatal error|Parse error/i.test(String(text || ''));
+}
+
 function extractIdFromUrl(url) {
     if (!url) return '';
     try {
@@ -67,9 +89,13 @@ function normalizeSong(raw) {
         ? raw.artist.filter(Boolean).join(' / ')
         : typeof raw.artist === 'string'
             ? raw.artist
-            : Array.isArray(raw.artists)
-                ? raw.artists.map(a => a?.name).filter(Boolean).join(' / ')
-                : '';
+            : Array.isArray(raw.author)
+                ? raw.author.filter(Boolean).join(' / ')
+                : typeof raw.author === 'string'
+                    ? raw.author
+                    : Array.isArray(raw.artists)
+                        ? raw.artists.map(a => a?.name).filter(Boolean).join(' / ')
+                        : '';
 
     const album = typeof raw.album === 'string'
         ? raw.album
@@ -98,12 +124,20 @@ function normalizeSong(raw) {
 }
 
 class MetingAdapter {
-    constructor(base) {
-        this.base = base;
+    constructor(base, fallbacks = []) {
+        const seen = new Set();
+        this.bases = [base, ...(Array.isArray(fallbacks) ? fallbacks : [])]
+            .map(value => typeof value === 'string' ? value.trim() : '')
+            .filter(value => {
+                if (!value || seen.has(value)) return false;
+                seen.add(value);
+                return true;
+            });
+        this.base = this.bases[0] || '';
     }
 
-    buildUrl(params) {
-        const url = new URL(this.base);
+    buildUrl(params, base = this.base) {
+        const url = new URL(base);
         Object.entries(params).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '') {
                 url.searchParams.set(key, String(value));
@@ -112,16 +146,100 @@ class MetingAdapter {
         return url.toString();
     }
 
-    async request(params) {
-        const url = this.buildUrl(params);
-        const response = await fetchWithRetry(url);
-        const text = await response.text();
-        if (!text) return null;
+    resolveReturnedUrl(value, base) {
+        if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
         try {
-            return JSON.parse(text);
+            const target = new URL(value);
+            const source = new URL(base);
+            // 自建 Meting 可能把签名链接写成内部源站地址；只替换同路径的接口源，不动第三方音频 CDN。
+            if (target.origin !== source.origin && target.pathname === source.pathname) {
+                target.protocol = source.protocol;
+                target.host = source.host;
+            }
+            return target.toString();
         } catch {
-            return text;
+            return value;
         }
+    }
+
+    rewriteReturnedLinks(value, base) {
+        if (Array.isArray(value)) return value.map(item => this.rewriteReturnedLinks(item, base));
+        if (!value || typeof value !== 'object') return value;
+        const result = {};
+        for (const [key, item] of Object.entries(value)) {
+            result[key] = ['url', 'pic', 'lrc'].includes(key) && typeof item === 'string'
+                ? this.resolveReturnedUrl(item, base)
+                : this.rewriteReturnedLinks(item, base);
+        }
+        return result;
+    }
+
+    async tryBases(operation, retryConfig = config.retry) {
+        const maxRetries = Math.max(1, Number(retryConfig?.maxRetries) || 1);
+        const baseDelay = Math.max(0, Number(retryConfig?.baseDelay) || 0);
+        let lastError;
+
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+            for (const base of this.bases) {
+                try {
+                    return await operation(base);
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+            if (attempt === maxRetries) break;
+            const delay = baseDelay * Math.pow(2, attempt - 1);
+            if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+        }
+
+        throw lastError || new Error('音源请求失败');
+    }
+
+    async requestOnBase(base, params) {
+        const url = applyApiProxy(upgradeToHttps(this.buildUrl(params, base)));
+        const response = await fetchOnce(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        const text = (await response.text()).trim();
+        if (!text || hasMetingWarning(text)) throw new Error('音源返回了无效响应');
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch {
+            throw new Error('音源返回了无效 JSON');
+        }
+        return this.rewriteReturnedLinks(data, base);
+    }
+
+    async request(params) {
+        return this.tryBases(base => this.requestOnBase(base, params));
+    }
+
+    async getSignedResource(base, id, field) {
+        const data = await this.requestOnBase(base, { server: 'netease', type: 'song', id });
+        const first = this.pickArray(data)[0];
+        const value = first && first[field];
+        if (typeof value !== 'string' || !value.trim()) throw new Error('备用音源未返回签名地址');
+        return upgradeToHttps(value.trim());
+    }
+
+    async readAudioUrl(response, requestUrl) {
+        const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+        if (response.ok && response.url && (response.redirected || contentType.startsWith('audio/'))
+            && !contentType.includes('text/html')) {
+            try { await response.body?.cancel(); } catch {}
+            return upgradeToHttps(response.url);
+        }
+        if (!response.ok) {
+            try { await response.text(); } catch {}
+            if (response.redirected && response.url && response.url !== requestUrl) {
+                throw new Error(`音频取址失败（HTTP ${response.status}）`);
+            }
+            return '';
+        }
+        let text = (await response.text()).trim();
+        if (text.startsWith('@')) text = text.slice(1).trim();
+        if (text.startsWith('http') && !hasMetingWarning(text)) return upgradeToHttps(text);
+        return '';
     }
 
     pickArray(data) {
@@ -169,31 +287,39 @@ class MetingAdapter {
     }
 
     async songUrl(id, br) {
-        const url = upgradeToHttps(this.buildUrl({ server: 'netease', type: 'url', id, br }));
-        const response = await fetch(url, {
-            method: 'GET',
-            redirect: 'follow',
-            referrerPolicy: 'no-referrer',
-        });
+        return this.tryBases(async (base) => {
+            const options = { method: 'GET', redirect: 'follow', referrerPolicy: 'no-referrer' };
+            const directUrl = upgradeToHttps(this.buildUrl({ server: 'netease', type: 'url', id, br }, base));
+            const response = await fetchOnce(directUrl, options);
+            const direct = await this.readAudioUrl(response, directUrl);
+            if (direct) return direct;
 
-        const finalUrl = response.url;
-
-        if (finalUrl && finalUrl !== url) {
-            try { response.body?.cancel(); } catch {}
-            return upgradeToHttps(finalUrl);
-        }
-
-        const text = (await response.text()).trim();
-        if (text.startsWith('@')) return upgradeToHttps(text.slice(1));
-        if (text.startsWith('http')) return upgradeToHttps(text);
-        throw new Error('无法解析音频地址');
+            // 新部署的 Meting 要求签名：先取歌曲信息里的签名取址链接，再把内部源站替换为公开入口。
+            if (response.status === 401) {
+                const signedUrl = await this.getSignedResource(base, id, 'url');
+                const signedResponse = await fetchOnce(signedUrl, options);
+                const signed = await this.readAudioUrl(signedResponse, signedUrl);
+                if (signed) return signed;
+                throw new Error(`签名音频地址不可用（HTTP ${signedResponse.status}）`);
+            }
+            throw new Error('无法解析音频地址');
+        }, { maxRetries: 1 });
     }
 
     async lyric(id) {
         try {
-            const url = this.buildUrl({ server: 'netease', type: 'lrc', id });
-            const response = await fetchWithRetry(url, {}, { maxRetries: 2, baseDelay: 800 });
-            return await response.text();
+            return await this.tryBases(async (base) => {
+                const url = applyApiProxy(upgradeToHttps(this.buildUrl({ server: 'netease', type: 'lrc', id }, base)));
+                let response = await fetchOnce(url);
+                if (response.status === 401) {
+                    const signedUrl = await this.getSignedResource(base, id, 'lrc');
+                    response = await fetchOnce(applyApiProxy(signedUrl));
+                }
+                if (!response.ok) throw new Error(`歌词请求失败（HTTP ${response.status}）`);
+                const text = (await response.text()).replace(/^\uFEFF/, '').trim();
+                if (!text || hasMetingWarning(text)) throw new Error('歌词响应无效');
+                return text;
+            }, { maxRetries: 2, baseDelay: 800 });
         } catch {
             return '';
         }
@@ -869,10 +995,11 @@ export class Meting {
 
         const backends = cfg.backends || {};
         const metingBase = backends.meting?.base ?? cfg.backend;
+        const metingFallbacks = Array.isArray(backends.meting?.fallbacks) ? backends.meting.fallbacks : [];
         const neteaseBase = backends.netease?.base ?? 'http://localhost:3000';
 
         this.adapters = {
-            meting: new MetingAdapter(metingBase),
+            meting: new MetingAdapter(metingBase, metingFallbacks),
             netease: new NeteaseAdapter(neteaseBase),
         };
 
@@ -964,7 +1091,18 @@ export class Meting {
 
     async resolveAudio(song, quality) {
         if (!song?.id) throw new Error('歌曲缺少 ID');
-        return this.pick('url').songUrl(song.id, quality);
+        const primary = this.pick('url');
+        try {
+            return await primary.songUrl(song.id, quality);
+        } catch (error) {
+            const netease = this.adapters && this.adapters.netease;
+            if (!netease || primary === netease || typeof netease.songUrl !== 'function') throw error;
+            try {
+                return await netease.songUrl(song.id, quality);
+            } catch {
+                throw error;
+            }
+        }
     }
 
     async resolveLyric(song) {

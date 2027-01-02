@@ -134,7 +134,10 @@ export const config = {
 
     backends: {
         netease: { base: 'https://your-netease-api.example.com/' },
-        meting:  { base: 'https://your-meting-api.example.com/' },
+        meting:  {
+            base: 'https://your-meting-api.example.com/',
+            fallbacks: ['https://your-backup-meting.example.com/api'],
+        },
     },
 
     services: {
@@ -193,6 +196,8 @@ export const config = {
 ```
 
 顶层字段 `backend` 是 `backends.meting.base` 的旧兼容字段（`Meting` 构造里 `backends.meting.base ?? cfg.backend`），新配置请统一用 `backends`。
+
+`backends.meting.fallbacks` 是可选的备用实例列表：客户端按 `base`、`fallbacks` 的顺序请求，自动跳过带 PHP 警告、非 JSON、鉴权失败或无法取址的响应；备用实例的域名也会自动加入代理白名单。若音频服务仍不可用，`resolveAudio` 会最后回退到已配置的网易云接口取址。
 
 `retry` 是**指数退避**：第 n 次重试等待 `baseDelay * 2^(n-1)`。
 
